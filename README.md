@@ -11,3 +11,39 @@ Pokémon GO rankings, always up to date with data from PvPoke, ScrapedDuck, Poke
 - **Max**: the best attackers, tanks and healers against each current Max Battle boss, plus an all-time ranking for 5★ and 6★ bosses.
 
 Built with Claude.
+
+## Raid feed
+
+Raid bosses are scraped from [LeekDuck](https://leekduck.com/raid-bosses/) by
+`.github/workflows/update-raids.yml` and published to `data/raids.json`. The app
+checks every 10 minutes while visible and on resume. It uses ScrapedDuck if this
+feed is unavailable, invalid or more than 3 hours old. A fetched timestamp does
+not guarantee that the source website itself is current.
+
+The workflow has no GitHub cron schedule. Run **Update raid bosses** manually in
+Actions, or configure an external timer to send a POST every 10 minutes:
+
+```text
+https://api.github.com/repos/janv93/pokemon-go-ranker/actions/workflows/update-raids.yml/dispatches
+```
+
+Headers: `Accept: application/vnd.github+json`,
+`Content-Type: application/json`, `Authorization: Bearer YOUR_TOKEN`.
+Body: `{"ref":"main"}`.
+
+Use a fine-grained token restricted to this repository with **Actions: Read and
+write** permission. Keep the token private, never in this repository or a URL.
+A successful dispatch returns HTTP 204; check the Actions run separately to
+confirm scraping and publication succeeded. GitHub Pages hosts the app; the
+raid feed uses GitHub's raw endpoint so workflow commits do not require a Pages
+rebuild.
+
+The scraper fails without overwriting the feed if fetching or parsing fails.
+To check it locally:
+
+```sh
+python -m pip install -r scripts/requirements.txt
+python -m unittest discover -s scripts -p 'test_*.py'
+node scripts/test_raid_feed.js
+python scripts/scrape_raids.py
+```

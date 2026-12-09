@@ -14,7 +14,9 @@ No dependencies, no bundler, no CI. Plain JS in compact one-line style; follow i
 
 ## Data
 
-The live data is refreshed in the browser at most every 3 h, from PvPoke (stats, moves), ScrapedDuck (Rocket lineups, raid bosses), the alexelgt game master (raid moves, Max data) and Pokebattler (Max bosses). It's cached in `localStorage`. Each source falls back to the data embedded at build time.
+The live data is refreshed in the browser at most every 3 h, except raid bosses (every 10 min while visible and on resume). Sources are PvPoke (stats, moves), ScrapedDuck (Rocket lineups), our LeekDuck feed with ScrapedDuck backup (raid bosses), the alexelgt game master (raid moves, Max data) and Pokebattler (Max bosses). It's cached in `localStorage`. Each source falls back to the data embedded at build time.
+
+`scripts/scrape_raids.py` publishes `data/raids.json` via the manually/API-triggered `.github/workflows/update-raids.yml`. Never republish old data with a fresh timestamp after a scrape failure.
 
 The code between `//<transform>`, `//<calc>` and `//<raid>` markers is also run by `build.js` in Node (compacting the data and precomputing the all-time raid ranking). Keep those sections free of DOM access.
 

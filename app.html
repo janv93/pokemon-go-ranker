@@ -232,6 +232,7 @@ let RO=/*RO*/null/*/RO*/;
 let MX=/*MX*/null/*/MX*/;
 let MB=/*MB*/null/*/MB*/;
 let GMT=/*GMT*/''/*/GMT*/,RKT=/*RKT*/''/*/RKT*/,RDT=/*RDT*/''/*/RDT*/,RMT=/*RMT*/''/*/RMT*/,MBT=/*MBT*/''/*/MBT*/,GMF=true,RKF=true,RDF=true,RMF=true,MBF=true;
+let RDS='ScrapedDuck';
 
 const $=id=>document.getElementById(id);
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
@@ -313,7 +314,7 @@ o.innerHTML='<div class="tw"><table><thead><tr><th>#</th><th>Pokémon</th><th>Fa
 
 function srcLine(source,t,fallback){const d=new Date(t);return source+', '+(isNaN(d)?String(t):d.toLocaleString([],{dateStyle:'medium',timeStyle:'short'}))+(fallback?' (fallback)':' (latest)');}
 function setSrc(){$('src').textContent=srcLine('Lineups: ScrapedDuck',RKT,RKF)+'\n'+srcLine('Stats: PvPoke',GMT,GMF);}
-function setRaidSrc(){$('rsrc').textContent=srcLine('Bosses: ScrapedDuck',RDT,RDF)+'\n'+srcLine('Moves: game master (alexelgt)',RMT,RMF)+'\n'+srcLine('Stats: PvPoke',GMT,GMF);}
+function setRaidSrc(){$('rsrc').textContent=srcLine('Bosses: '+RDS,RDT,RDF).replace(' (latest)',' (fetched)')+'\n'+srcLine('Moves: game master (alexelgt)',RMT,RMF)+'\n'+srcLine('Stats: PvPoke',GMT,GMF);}
 
 // events
 $('lineup').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c&&matchMedia('(hover:none)').matches)c.classList.toggle('on');});
@@ -704,7 +705,7 @@ const ok=new Set(aList().map(e=>e[1])),fam=x?famLinks(x[1],n=>ok.has(n)):'';$('a
 if(x){ls.set('rf-auto',{n:x[1],sh:$('ash').checked});const ts=x[5].split('/');AQ=AQ.filter(t=>ts.includes(t));
 // a raid calculation for a type this Pokémon doesn't have is stopped, so its own types start right away
 if(AJOB&&!ts.includes(AJOB.t)){AJOB.cancel=true;AJOB=null;}}drawAuto();}
-function setAutoSrc(){$('asrc').textContent=srcLine('Stats: PvPoke',GMT,GMF)+'\n'+srcLine('Lineups: ScrapedDuck',RKT,RKF)+'\n'+srcLine('Raid bosses: ScrapedDuck',RDT,RDF)+'\n'+srcLine('Moves: game master (alexelgt)',RMT,RMF)+'\n'+srcLine('Max bosses: Pokebattler',MBT,MBF);}
+function setAutoSrc(){$('asrc').textContent=srcLine('Stats: PvPoke',GMT,GMF)+'\n'+srcLine('Lineups: ScrapedDuck',RKT,RKF)+'\n'+srcLine('Raid bosses: '+RDS,RDT,RDF).replace(' (latest)',' (fetched)')+'\n'+srcLine('Moves: game master (alexelgt)',RMT,RMF)+'\n'+srcLine('Max bosses: Pokebattler',MBT,MBF);}
 // Pokémon picker, same behaviour as the IV tab
 const aWords=n=>n.toLowerCase().split(/[\s()\-.'’:]+/).filter(Boolean),aList=()=>GM.p.filter(x=>!(x[7]&8));
 function aMatch(q){const ws=aWords(q);if(!ws.length)return [];const L=aList();let r=L.filter(x=>{const n=aWords(x[1]);return ws.every(w=>n.some(y=>y.startsWith(w)));});
@@ -740,23 +741,34 @@ function shareGM(){dispatchEvent(new CustomEvent('gamemaster',{detail:{d:GM.d,da
 // cached live data from earlier visits (drop caches from older versions)
 try{['rf-gm','rf-gm2','rf-gm3','rf-gm4','rf-gm5','rf-rk','rf-rm','rf-rm2','rf-rm3','rf-overall','rf-overall2','rf-overall3','rf-overall4','rf-overall5','rf-overall6','rf-overall7','rf-overall8','rf-overall9','gm7'].forEach(k=>localStorage.removeItem(k));}catch(e){}
 (()=>{const g=ls.get('rf-gm6'),r=ls.get('rf-rk2'),d=ls.get('rf-rd'),m=ls.get('rf-rm4'),x=ls.get('rf-mb');if(g&&g.d&&g.d.p&&g.d.c){GM=g.d;GMT=g.c;GMF=false;}if(r&&r.d&&r.d.g&&r.d.g.length){RK=r.d;RKT=r.c;RKF=false;}
-if(d&&d.d&&d.d.b&&d.d.b.length){RD=d.d;RDT=d.c;RDF=false;}if(m&&m.d&&Object.keys(m.d).length&&m.x&&m.x.d){RM=m.d;MX=m.x;RMT=m.c;RMF=false;}if(x&&x.d&&x.d.b&&x.d.b.length){MB=x.d;MBT=x.c;MBF=false;}})();
+if(d&&d.d&&d.d.b&&d.d.b.length){RD=d.d;RDT=d.c;RDS=d.s||'ScrapedDuck';RDF=false;}if(m&&m.d&&Object.keys(m.d).length&&m.x&&m.x.d){RM=m.d;MX=m.x;RMT=m.c;RMF=false;}if(x&&x.d&&x.d.b&&x.d.b.length){MB=x.d;MBT=x.c;MBF=false;}})();
 init();
 
+async function fetchRaids(now){try{const res=await fetch('https://raw.githubusercontent.com/janv93/pokemon-go-ranker/main/data/raids.json',{cache:'no-cache',signal:AbortSignal.timeout(15000)});
+if(!res.ok)throw new Error('Raid feed HTTP '+res.status);const d=await res.json(),age=now-Date.parse(d.updatedAt);
+if(!Array.isArray(d.b)||!d.b.length||!d.b.every(x=>Array.isArray(x)&&x.length===2&&x.every(v=>typeof v==='string'&&v.trim()))||!Number.isFinite(age)||age< -3e5||age>108e5)throw new Error('Raid feed invalid or older than 3 hours');
+return {d:{b:d.b},c:d.updatedAt,s:'LeekDuck'};}catch(e){console.warn('LeekDuck raid feed unavailable; trying ScrapedDuck',e);}
+const res=await fetch('https://raw.githubusercontent.com/bigfoott/ScrapedDuck/data/raids.json',{cache:'no-cache',signal:AbortSignal.timeout(15000)});
+if(!res.ok)throw new Error('ScrapedDuck HTTP '+res.status);const d=compactRaids(await res.json());if(!d.b.length)throw new Error('ScrapedDuck raid feed empty');let c=new Date(now).toISOString();
+try{const a=await fetch('https://api.github.com/repos/bigfoott/ScrapedDuck/commits?sha=data&path=raids.json&per_page=1',{signal:AbortSignal.timeout(15000)});if(a.ok){const j=await a.json();c=j[0].commit.committer.date;}}catch(e){console.warn('Raid source timestamp unavailable',e);}
+return {d,c,s:'ScrapedDuck'};}
 // refresh live data (at most every 3 h)
-(async()=>{const now=Date.now(),g=ls.get('rf-gm6')||{},r=ls.get('rf-rk2')||{},raids=ls.get('rf-rd')||{},raidMoves=ls.get('rf-rm4')||{},maxBattles=ls.get('rf-mb')||{};let ch=false;
+let REFRESHING=false;
+async function refreshLive(){if(REFRESHING)return;REFRESHING=true;try{const now=Date.now(),g=ls.get('rf-gm6')||{},r=ls.get('rf-rk2')||{},raids=ls.get('rf-rd')||{},raidMoves=ls.get('rf-rm4')||{},maxBattles=ls.get('rf-mb')||{};let ch=false;
 if(now-(r.t||0)>108e5){try{const res=await fetch('https://raw.githubusercontent.com/bigfoott/ScrapedDuck/data/rocketLineups.json',{cache:'no-cache'});if(res.ok){const d=compactRocket(await res.json());if(d.g.length){let c=new Date().toISOString();
 try{const a=await fetch('https://api.github.com/repos/bigfoott/ScrapedDuck/commits?sha=data&path=rocketLineups.json&per_page=1');if(a.ok){const j=await a.json();c=j[0].commit.committer.date;}}catch(e){}
 RK=d;RKT=c;RKF=false;ls.set('rf-rk2',{d,c,t:now});ch=true;}}}catch(e){}}
 if(now-(g.t||0)>108e5){try{const res=await fetch('https://raw.githubusercontent.com/pvpoke/pvpoke/master/src/data/gamemaster.min.json',{cache:'no-cache'});if(res.ok){const d=compactGM(await res.json());if(d.p.length>500){let c=new Date().toISOString();try{const a=await fetch('https://api.github.com/repos/pvpoke/pvpoke/commits?path=src/data/gamemaster.min.json&per_page=1');if(a.ok){const j=await a.json();c=j[0].commit.committer.date;}}catch(e){}GM=d;GMT=c;GMF=false;IDX=null;ls.set('rf-gm6',{d,c,t:now});shareGM();ch=true;}}}catch(e){}}
-if(now-(raids.t||0)>108e5){try{const res=await fetch('https://raw.githubusercontent.com/bigfoott/ScrapedDuck/data/raids.json',{cache:'no-cache'});if(res.ok){const d=compactRaids(await res.json());if(d.b.length){let c=new Date().toISOString();
-try{const a=await fetch('https://api.github.com/repos/bigfoott/ScrapedDuck/commits?sha=data&path=raids.json&per_page=1');if(a.ok){const j=await a.json();c=j[0].commit.committer.date;}}catch(e){}
-RD=d;RDT=c;RDF=false;ls.set('rf-rd',{d,c,t:now});ch=true;}}}catch(e){}}
+if(now-(raids.t||0)>6e5||raids.s!=='LeekDuck'){try{const {d,c,s}=await fetchRaids(now);RD=d;RDT=c;RDS=s;RDF=false;ls.set('rf-rd',{d,c,s,t:now});ch=true;}catch(e){console.warn('Raid refresh failed; retaining previous bosses',e);}}
 if(now-(raidMoves.t||0)>108e5){try{const ts=await fetch('https://raw.githubusercontent.com/alexelgt/game_masters/master/timestamp.json',{cache:'no-cache'});if(ts.ok){const u=(await ts.json()).uploadTime;
 if(u&&u===raidMoves.u)ls.set('rf-rm4',Object.assign({},raidMoves,{t:now}));
 else{const res=await fetch('https://raw.githubusercontent.com/alexelgt/game_masters/master/GAME_MASTER.json',{cache:'no-cache'});if(res.ok){const raw=await res.json(),d=compactRaidMoves(raw),x=compactMaxMoves(raw);if(Object.keys(d).length>200&&x.d.length){const c=new Date(+u||now).toISOString();RM=d;MX=x;RMT=c;RMF=false;ls.set('rf-rm4',{d,x,c,t:now,u});ch=true;}}}}}catch(e){}}
 if(now-(maxBattles.t||0)>108e5){try{const res=await fetch('https://fight.pokebattler.com/raids',{cache:'no-cache'});if(res.ok){const d=compactMax(await res.json());if(d.b.length){const c=new Date().toISOString();MB=d;MBT=c;MBF=false;ls.set('rf-mb',{d,c,t:now});ch=true;}}}catch(e){}}
-if(ch){fillGrunts();setSrc();run();RCACHE.clear();fillBosses();setRaidSrc();runRaid();MCACHE.clear();fillMaxBosses();setMaxSrc();runMax();autoReset();setAutoSrc();runAuto();}})();
+if(ch){fillGrunts();setSrc();run();RCACHE.clear();fillBosses();setRaidSrc();runRaid();MCACHE.clear();fillMaxBosses();setMaxSrc();runMax();autoReset();setAutoSrc();runAuto();}}finally{REFRESHING=false;}}
+refreshLive();
+setInterval(()=>{if(!document.hidden)refreshLive();},6e5);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshLive();});
+addEventListener('pageshow',refreshLive);addEventListener('online',refreshLive);
 try{if('serviceWorker' in navigator&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}
 })();
 </script>
