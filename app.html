@@ -353,7 +353,7 @@ let RBL=null,RBK=[];
 function raidBosses(){if(RBK[0]===RD&&RBK[1]===GM&&RBK[2]===RM)return RBL;RBK=[RD,GM,RM];const bosses=[];
 const seen=new Set();RD.b.forEach(([n,t])=>{const x=resolveBoss(n),tier=x&&raidTier(t,n,x),key=x&&x[0]+'|'+tier;if(!tier||seen.has(key))return;seen.add(key);
 const b=raidBoss(n.replace(/ \((Male|Female)\)$/i,''),x,tier);if(b.moves.length)bosses.push(b);});
-RBL=[OVERALL,CURRENT,...bosses.sort((a,b)=>b.hp-a.hp||b.cpm-a.cpm)];return RBL;}
+RBL=[OVERALL,CURRENT,...bosses.sort((a,b)=>Number(isMega(b.x))-Number(isMega(a.x))||b.hp-a.hp||b.cpm-a.cpm)];return RBL;}
 function hitDamage(mv,atk,def,atkTypes,defTypes,bonus){const stab=atkTypes.includes(mv[0])?1.2:1;return Math.floor(0.5*mv[1]*atk/def*stab*eff(mv[0],defTypes)*bonus)+1;}
 function megaBonus(mv,x,types){if(!(x[7]&2))return 1;return types.includes(mv[0])?1.3:1.1;}
 // fd, cd: the boss's fast and charged hit on this attacker
