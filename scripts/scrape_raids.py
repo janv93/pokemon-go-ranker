@@ -1,12 +1,14 @@
 import json
-from datetime import datetime, timezone
+import re
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.request import Request, urlopen
 
 from bs4 import BeautifulSoup
 
 
-URL = "https://leekduck.com/raid-bosses/"
+BASE_URL = "https://leekduck.com"
+URL = BASE_URL + "/raids/manifest.json"
 TIERS = {
     "1": "1-Star Raids",
     "2": "2-Star Raids",
@@ -51,21 +53,69 @@ def parse_raids(html):
     return bosses
 
 
-def main():
-    request = Request(URL, headers={"User-Agent": "pokemon-go-ranker raid updater"})
+def fetch(url):
+    request = Request(url, headers={"User-Agent": "pokemon-go-ranker raid updater"})
     with urlopen(request, timeout=30) as response:
-        bosses = parse_raids(response.read().decode("utf-8"))
+        return response.read().decode("utf-8")
+
+
+def parse_date(value, local_time):
+    date = datetime.strptime(value, "%Y-%m-%d %H:%M:%S %z")
+    return date.replace(tzinfo=None) if local_time else date
+
+
+def collect_events(manifest, now, get=fetch):
+    result = {}
+    for kind in ("regular", "shadow"):
+        entries = manifest[f"{kind}_raids"]
+        if not isinstance(entries, list):
+            raise ValueError(f"Invalid {kind} raid list")
+        result[kind] = []
+        for event in entries:
+            tags = event["tags"]
+            if not isinstance(tags, list):
+                raise ValueError("Invalid raid tags")
+            if "Exclusive" in tags:
+                continue
+            local = event["local_time"]
+            if not isinstance(local, bool):
+                raise ValueError("Invalid raid timezone")
+            start = parse_date(event["start_date"], local)
+            end = parse_date(event["end_date"], local)
+            if start >= end:
+                raise ValueError("Invalid raid event interval")
+            current = now.replace(tzinfo=None) if local else now
+            if start > current + timedelta(hours=36) or end < current - timedelta(hours=36):
+                continue
+            slug = event["slug"]
+            if not re.fullmatch(r"[a-z0-9-]+", slug):
+                raise ValueError("Invalid raid slug")
+            bosses = parse_raids(get(f"{BASE_URL}/raids/{slug}.html"))
+            result[kind].append({
+                "start": start.isoformat(),
+                "end": end.isoformat(),
+                "event": "Event" in tags,
+                "b": bosses,
+            })
+        if not result[kind]:
+            raise ValueError(f"No {kind} raid events in the current window")
+    return result
+
+
+def main():
+    now = datetime.now(timezone.utc)
+    events = collect_events(json.loads(fetch(URL)), now)
     output = Path(__file__).resolve().parents[1] / "data" / "raids.json"
     output.parent.mkdir(exist_ok=True)
     payload = {
-        "b": bosses,
-        "updatedAt": datetime.now(timezone.utc).isoformat(),
+        "events": events,
+        "updatedAt": now.isoformat(),
         "source": URL,
     }
     output.write_text(json.dumps(payload, ensure_ascii=True, indent=2) + "\n")
-    print(f"Scraped {len(bosses)} bosses from {URL}")
-    for name, tier in bosses:
-        print(f"  {tier}: {name}")
+    for kind, entries in events.items():
+        for entry in entries:
+            print(f"{kind}: {entry['start']} to {entry['end']}: {entry['b']}")
 
 
 if __name__ == "__main__":

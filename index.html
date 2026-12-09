@@ -813,23 +813,33 @@ try{['rf-gm','rf-gm2','rf-gm3','rf-gm4','rf-gm5','rf-rk','rf-rm','rf-rm2','rf-rm
 if(d&&d.d&&d.d.b&&d.d.b.length){RD=d.d;RDT=d.c;RDS=d.s||'ScrapedDuck';RDF=false;}if(m&&m.d&&Object.keys(m.d).length&&m.x&&m.x.d){RM=m.d;MX=m.x;RMT=m.c;RMF=false;}if(x&&x.d&&x.d.b&&x.d.b.length){MB=x.d;MBT=x.c;MBF=false;}})();
 init();
 
+function selectRaidEvents(events,now){const all=[];
+for(const kind of ['regular','shadow']){if(!Array.isArray(events[kind])||!events[kind].length)throw new Error('Missing '+kind+' raid events');
+const valid=events[kind].map(e=>{const start=Date.parse(e.start),end=Date.parse(e.end);
+if(!Number.isFinite(start)||!Number.isFinite(end)||start>=end||typeof e.event!=='boolean'||!Array.isArray(e.b)||!e.b.length||!e.b.every(x=>Array.isArray(x)&&x.length===2&&x.every(v=>typeof v==='string'&&v.trim())))throw new Error('Invalid raid event');
+return {e,start,end};});
+const active=valid.filter(x=>x.start<=now&&now<x.end).sort((a,b)=>Number(b.e.event)-Number(a.e.event)||a.end-b.end||(a.end-a.start)-(b.end-b.start)||b.start-a.start);
+if(!active.length)throw new Error('No current '+kind+' raid event');all.push(...active[0].e.b);}
+return {b:all};}
 async function fetchRaids(now){try{const res=await fetch('https://raw.githubusercontent.com/janv93/pokemon-go-ranker/main/data/raids.json',{cache:'no-cache',signal:AbortSignal.timeout(15000)});
 if(!res.ok)throw new Error('Raid feed HTTP '+res.status);const d=await res.json(),age=now-Date.parse(d.updatedAt);
-if(!Array.isArray(d.b)||!d.b.length||!d.b.every(x=>Array.isArray(x)&&x.length===2&&x.every(v=>typeof v==='string'&&v.trim()))||!Number.isFinite(age)||age< -3e5||age>108e5)throw new Error('Raid feed invalid or older than 3 hours');
-return {d:{b:d.b},c:d.updatedAt,s:'LeekDuck'};}catch(e){console.warn('LeekDuck raid feed unavailable; trying ScrapedDuck',e);}
+if(!d.events||!Number.isFinite(age)||age< -3e5||age>108e5)throw new Error('Raid feed invalid or older than 3 hours');
+return {d:selectRaidEvents(d.events,now),e:d.events,c:d.updatedAt,s:'LeekDuck'};}catch(e){console.warn('LeekDuck raid feed unavailable; trying ScrapedDuck',e);}
 const res=await fetch('https://raw.githubusercontent.com/bigfoott/ScrapedDuck/data/raids.json',{cache:'no-cache',signal:AbortSignal.timeout(15000)});
 if(!res.ok)throw new Error('ScrapedDuck HTTP '+res.status);const d=compactRaids(await res.json());if(!d.b.length)throw new Error('ScrapedDuck raid feed empty');let c=new Date(now).toISOString();
 try{const a=await fetch('https://api.github.com/repos/bigfoott/ScrapedDuck/commits?sha=data&path=raids.json&per_page=1',{signal:AbortSignal.timeout(15000)});if(a.ok){const j=await a.json();c=j[0].commit.committer.date;}}catch(e){console.warn('Raid source timestamp unavailable',e);}
 return {d,c,s:'ScrapedDuck'};}
 let RAID_REFRESHING=false;
 async function refreshRaids(){if(RAID_REFRESHING)return;const now=Date.now(),raids=ls.get('rf-rd')||{};
-if(now-(raids.t||0)<=6e5&&raids.s==='LeekDuck')return;RAID_REFRESHING=true;
-try{const {d,c,s}=await fetchRaids(now),changed=JSON.stringify(d)!==JSON.stringify(RD);
-if(changed)RD=d;RDT=c;RDS=s;RDF=false;ls.set('rf-rd',{d,c,s,t:now});setRaidSrc();setAutoSrc();
+RAID_REFRESHING=true;
+try{let result;if(now-(raids.t||0)<=6e5&&raids.s==='LeekDuck'&&raids.e){try{result={...raids,d:selectRaidEvents(raids.e,now)};}catch(e){console.warn('Cached raid events unavailable; refreshing',e);}}
+if(!result)result={...await fetchRaids(now),t:now};
+const {d,c,s}=result,changed=JSON.stringify(d)!==JSON.stringify(RD);
+if(changed)RD=d;RDT=c;RDS=s;RDF=false;ls.set('rf-rd',result);setRaidSrc();setAutoSrc();
 if(changed){RCACHE.clear();fillBosses();runRaid();autoReset();runAuto();}}
 catch(e){console.warn('Raid refresh failed; retaining previous bosses',e);}finally{RAID_REFRESHING=false;}}
 refreshRaids();
-setInterval(()=>{if(!document.hidden)refreshRaids();},6e5);
+setInterval(()=>{if(!document.hidden)refreshRaids();},6e4);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshRaids();});
 addEventListener('pageshow',refreshRaids);addEventListener('online',refreshRaids);
 // refresh live data (at most every 3 h)

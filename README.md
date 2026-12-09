@@ -19,6 +19,8 @@ Raid bosses are scraped from [LeekDuck](https://leekduck.com/raid-bosses/) by
 checks every 10 minutes while visible and on resume. It uses ScrapedDuck if this
 feed is unavailable, invalid or more than 3 hours old. A fetched timestamp does
 not guarantee that the source website itself is current.
+The feed includes current and near-future raid events; the app selects regular
+and shadow lineups using their start and end times in the device's timezone.
 
 The workflow has no GitHub cron schedule. Run **Update raid bosses** manually in
 Actions, or configure an external timer to send a POST every 10 minutes:
