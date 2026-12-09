@@ -2,7 +2,7 @@ https://janv93.github.io/pokemon-go-ranker/
 
 Installable as an app (PWA).
 
-Pokémon GO rankings with data from LeekDuck, PvPoke, ScrapedDuck, Pokebattler and the game master:
+Pokémon GO rankings with data from LeekDuck, PvPoke, Pokebattler and the game master:
 
 - **IV**: how your IVs rank in Little, Great, Ultra and Master League.
 - **Auto**: pick a Pokémon and see how it ranks among Pokémon of its own type in Rocket, Raid and Max Battles.
@@ -22,6 +22,13 @@ and marks them as potentially outdated. A fetched timestamp does not guarantee
 that the source website itself is current.
 The feed includes current and near-future raid events; the app selects regular
 and shadow lineups using their start and end times in the device's timezone.
+
+The same workflow also publishes Rocket lineups from
+[LeekDuck](https://leekduck.com/rocket-lineups/) to `data/rocket.json`. The app
+checks the feed every 10 minutes while visible and on resume. If it is unavailable
+or outdated, the app retains the previous lineups and warns that they may be stale.
+Either scrape can publish independently if the other fails; the workflow reports
+failure if either scrape fails.
 
 The workflow has no GitHub cron schedule. Run **Update raid bosses** manually in
 Actions, or configure an external timer to send a POST every 10 minutes:
@@ -48,5 +55,7 @@ To check it locally:
 python -m pip install -r scripts/requirements.txt
 python -m unittest discover -s scripts -p 'test_*.py'
 node scripts/test_raid_feed.js
+node scripts/test_rocket_feed.js
 python scripts/scrape_raids.py
+python scripts/scrape_rocket.py
 ```

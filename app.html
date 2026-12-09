@@ -203,9 +203,6 @@ raw.forEach(p=>{const n=p.speciesName,id=p.speciesId,b=p.baseStats;if(!b||seen.h
 const base={};out.forEach(x=>{if(!x[0].includes('('))base[x[0]]=x.slice(1,4).join();});
 out=out.filter(x=>!(x[0].includes('(')&&!RG.test(x[0])&&!TAU.test(x[0])&&base[x[0].split(' (')[0]]===x.slice(1,4).join()));
 const roots={};let k=0;out.forEach(x=>{x[4]=roots[x[4]]??=k++;});return out;}
-function rankMultiplier(title){if(/boss/i.test(title))return 1.15;if(/leader/i.test(title))return 1.05;return 1;}
-function isOpponent(x){const t=x.title||'';return /grunt/i.test(t)&&/grunt/i.test(x.name||'')||/leader|boss/i.test(t);}
-function compactRocket(r){return {g:r.filter(isOpponent).map(x=>[x.name,x.type||'',[x.firstPokemon,x.secondPokemon,x.thirdPokemon].map(s=>(s||[]).map(p=>p.name)),rankMultiplier(x.title||'')])};}
 function raidMoveKey(templateId,id){const mega=templateId.match(/^VM_MOVE_TEMP_EVOLUTION_(\w+?)_V\d+_POKEMON_(\w+)$/);if(mega)return '+'+(mega[2]+'_'+mega[1]).toLowerCase();if(/^V\d+_MOVE_/.test(templateId))return id.replace(/_FAST$/,'');}
 function compactRaidMoves(gm){const m={};gm.forEach(e=>{const s=e.data&&e.data.moveSettings,k=s&&raidMoveKey(e.templateId,String(s.movementId));if(!k)return;
 m[k]=[String(s.pokemonType).replace('POKEMON_TYPE_','').toLowerCase(),s.power||0,s.durationMs,s.energyDelta||0,s.damageWindowStartMs||0];if(k[0]==='+')m[k].push(s.vfxName||'');});
@@ -230,7 +227,7 @@ let RM=/*RM*/null/*/RM*/;
 let RO=/*RO*/null/*/RO*/;
 let MX=/*MX*/null/*/MX*/;
 let MB=/*MB*/null/*/MB*/;
-let GMT=/*GMT*/''/*/GMT*/,RKT=/*RKT*/''/*/RKT*/,RMT=/*RMT*/''/*/RMT*/,MBT=/*MBT*/''/*/MBT*/,GMF=true,RKF=true,RMF=true,MBF=true;
+let GMT=/*GMT*/''/*/GMT*/,RKT=/*RKT*/''/*/RKT*/,RMT=/*RMT*/''/*/RMT*/,MBT=/*MBT*/''/*/MBT*/,GMF=true,RKF=true,RKE=false,RMF=true,MBF=true;
 let RDT='',RDE=true;
 
 const $=id=>document.getElementById(id);
@@ -253,7 +250,7 @@ function eff(mt,dts){const row=EFF[mt];let e=1;if(row)for(const d of dts){const 
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const dots=ts=>'<span class="dots">'+ts.map(t=>'<span class="dot" style="background:'+(TC[t]||'#888')+'" title="'+t+'"></span>').join('')+'</span>';
 
-// ScrapedDuck name -> PvPoke entry
+// LeekDuck name -> PvPoke entry
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/♀/g,' female').replace(/♂/g,' male').replace(/[^a-z0-9]+/g,' ').trim();
 let IDX=null;
 function index(){IDX=new Map();const put=(k,x)=>{k=norm(k);if(!IDX.has(k))IDX.set(k,x);};
@@ -312,7 +309,8 @@ const best=BEST=ROWS[0].tot,vis=ROWS.slice(0,20);
 o.innerHTML='<div class="tw"><table><thead><tr><th>#</th><th>Pokémon</th><th>Fast move</th><th class="n" title="Speed relative to #1">Speed %</th></tr></thead><tbody>'+vis.map(r=>rowHtml(r,r.tot===best)).join('')+'</tbody></table></div>';}
 
 function srcLine(source,t,fallback){const d=new Date(t);return source+', '+(isNaN(d)?String(t):d.toLocaleString([],{dateStyle:'medium',timeStyle:'short'}))+(fallback?' (fallback)':' (latest)');}
-function setSrc(){$('src').textContent=srcLine('Lineups: ScrapedDuck',RKT,RKF)+'\n'+srcLine('Stats: PvPoke',GMT,GMF);}
+function rocketSrc(){return srcLine('Lineups: LeekDuck',RKT,RKF).replace(/ \((latest|fallback)\)$/,RKE?' (unavailable or outdated)':RKF?' (fallback)':' (fetched)');}
+function setSrc(){$('src').textContent=rocketSrc()+'\n'+srcLine('Stats: PvPoke',GMT,GMF);}
 function raidSrc(label){const d=new Date(RDT);return label+': LeekDuck'+(RDT&&!isNaN(d)?', '+d.toLocaleString([],{dateStyle:'medium',timeStyle:'short'}):'')+(RDE?' (unavailable or outdated)':' (fetched)');}
 function setRaidSrc(){$('rsrc').textContent=raidSrc('Bosses')+'\n'+srcLine('Moves: game master (alexelgt)',RMT,RMF)+'\n'+srcLine('Stats: PvPoke',GMT,GMF);}
 
@@ -705,7 +703,7 @@ const ok=new Set(aList().map(e=>e[1])),fam=x?famLinks(x[1],n=>ok.has(n)):'';$('a
 if(x){ls.set('rf-auto',{n:x[1],sh:$('ash').checked});const ts=x[5].split('/');AQ=AQ.filter(t=>ts.includes(t));
 // a raid calculation for a type this Pokémon doesn't have is stopped, so its own types start right away
 if(AJOB&&!ts.includes(AJOB.t)){AJOB.cancel=true;AJOB=null;}}drawAuto();}
-function setAutoSrc(){$('asrc').textContent=srcLine('Stats: PvPoke',GMT,GMF)+'\n'+srcLine('Lineups: ScrapedDuck',RKT,RKF)+'\n'+raidSrc('Raid bosses')+'\n'+srcLine('Moves: game master (alexelgt)',RMT,RMF)+'\n'+srcLine('Max bosses: Pokebattler',MBT,MBF);}
+function setAutoSrc(){$('asrc').textContent=srcLine('Stats: PvPoke',GMT,GMF)+'\n'+rocketSrc()+'\n'+raidSrc('Raid bosses')+'\n'+srcLine('Moves: game master (alexelgt)',RMT,RMF)+'\n'+srcLine('Max bosses: Pokebattler',MBT,MBF);}
 // Pokémon picker, same behaviour as the IV tab
 const aWords=n=>n.toLowerCase().split(/[\s()\-.'’:]+/).filter(Boolean),aList=()=>GM.p.filter(x=>!(x[7]&8));
 function aMatch(q){const ws=aWords(q);if(!ws.length)return [];const L=aList();let r=L.filter(x=>{const n=aWords(x[1]);return ws.every(w=>n.some(y=>y.startsWith(w)));});
@@ -740,7 +738,7 @@ function init(){$('tl').value=$('atl').value=S.tl;fillGrunts();setSrc();shareGM(
 function shareGM(){dispatchEvent(new CustomEvent('gamemaster',{detail:{d:GM.d,date:GMT,fallback:GMF}}));}
 // cached live data from earlier visits (drop caches from older versions)
 try{['rf-gm','rf-gm2','rf-gm3','rf-gm4','rf-gm5','rf-rk','rf-rm','rf-rm2','rf-rm3','rf-overall','rf-overall2','rf-overall3','rf-overall4','rf-overall5','rf-overall6','rf-overall7','rf-overall8','rf-overall9','gm7'].forEach(k=>localStorage.removeItem(k));}catch(e){}
-(()=>{const g=ls.get('rf-gm6'),r=ls.get('rf-rk2'),d=ls.get('rf-rd'),m=ls.get('rf-rm4'),x=ls.get('rf-mb');if(g&&g.d&&g.d.p&&g.d.c){GM=g.d;GMT=g.c;GMF=false;}if(r&&r.d&&r.d.g&&r.d.g.length){RK=r.d;RKT=r.c;RKF=false;}
+(()=>{const g=ls.get('rf-gm6'),r=ls.get('rf-rk3'),d=ls.get('rf-rd'),m=ls.get('rf-rm4'),x=ls.get('rf-mb');if(g&&g.d&&g.d.p&&g.d.c){GM=g.d;GMT=g.c;GMF=false;}if(r&&r.d&&r.d.g&&r.d.g.length){RK=r.d;RKT=r.c;RKF=false;RKE=!(Date.now()-Date.parse(r.c)<=108e5);}
 if(d&&d.s==='LeekDuck'&&d.e&&d.d&&d.d.b&&d.d.b.length){RD=d.d;RDT=d.c;RDE=!(Date.now()-Date.parse(d.c)<=108e5);}if(m&&m.d&&Object.keys(m.d).length&&m.x&&m.x.d){RM=m.d;MX=m.x;RMT=m.c;RMF=false;}if(x&&x.d&&x.d.b&&x.d.b.length){MB=x.d;MBT=x.c;MBF=false;}})();
 init();
 
@@ -766,14 +764,24 @@ if(changed)RD=d;RDT=c;RDE=false;ls.set('rf-rd',result);setRaidSrc();setAutoSrc()
 if(changed){RCACHE.clear();fillBosses();runRaid();autoReset();runAuto();}}
 catch(e){console.warn('Raid refresh failed; retaining previous bosses',e);RDE=true;setRaidSrc();setAutoSrc();}finally{RAID_REFRESHING=false;}}
 refreshRaids();
-setInterval(()=>{if(!document.hidden)refreshRaids();},6e4);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshRaids();});
-addEventListener('pageshow',refreshRaids);addEventListener('online',refreshRaids);
+async function fetchRocket(now){const res=await fetch('https://raw.githubusercontent.com/janv93/pokemon-go-ranker/main/data/rocket.json',{cache:'no-cache',signal:AbortSignal.timeout(15000)});
+if(!res.ok)throw new Error('Rocket feed HTTP '+res.status);const data=await res.json(),age=now-Date.parse(data.updatedAt);
+if(!Number.isFinite(age)||age< -3e5||age>108e5||!Array.isArray(data.g)||!data.g.length||!data.g.every(x=>Array.isArray(x)&&x.length===4&&typeof x[0]==='string'&&x[0].trim()&&typeof x[1]==='string'&&Array.isArray(x[2])&&x[2].length===3&&x[2].every(s=>Array.isArray(s)&&s.length&&s.every(n=>typeof n==='string'&&n.trim()))&&[1,1.05,1.15].includes(x[3])))throw new Error('Rocket feed invalid or older than 3 hours');
+return {d:{g:data.g},c:data.updatedAt};}
+let ROCKET_REFRESHING=false;
+async function refreshRocket(){if(ROCKET_REFRESHING)return;const now=Date.now(),r=ls.get('rf-rk3')||{};
+if(now-(r.t||0)<=6e5&&now-Date.parse(r.c)<=108e5)return;ROCKET_REFRESHING=true;
+try{const {d,c}=await fetchRocket(now),changed=JSON.stringify(d)!==JSON.stringify(RK);
+if(changed)RK=d;RKT=c;RKF=false;RKE=false;ls.set('rf-rk3',{d,c,t:now});setSrc();setAutoSrc();
+if(changed){fillGrunts();run();autoReset();runAuto();}}
+catch(e){console.warn('Rocket refresh failed; retaining previous lineups',e);RKE=true;setSrc();setAutoSrc();}finally{ROCKET_REFRESHING=false;}}
+refreshRocket();
+function refreshLineups(){refreshRaids();refreshRocket();}
+setInterval(()=>{if(!document.hidden)refreshLineups();},6e4);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshLineups();});
+addEventListener('pageshow',refreshLineups);addEventListener('online',refreshLineups);
 // refresh live data (at most every 3 h)
-(async()=>{const now=Date.now(),g=ls.get('rf-gm6')||{},r=ls.get('rf-rk2')||{},raidMoves=ls.get('rf-rm4')||{},maxBattles=ls.get('rf-mb')||{};let ch=false;
-if(now-(r.t||0)>108e5){try{const res=await fetch('https://raw.githubusercontent.com/bigfoott/ScrapedDuck/data/rocketLineups.json',{cache:'no-cache'});if(res.ok){const d=compactRocket(await res.json());if(d.g.length){let c=new Date().toISOString();
-try{const a=await fetch('https://api.github.com/repos/bigfoott/ScrapedDuck/commits?sha=data&path=rocketLineups.json&per_page=1');if(a.ok){const j=await a.json();c=j[0].commit.committer.date;}}catch(e){}
-RK=d;RKT=c;RKF=false;ls.set('rf-rk2',{d,c,t:now});ch=true;}}}catch(e){}}
+(async()=>{const now=Date.now(),g=ls.get('rf-gm6')||{},raidMoves=ls.get('rf-rm4')||{},maxBattles=ls.get('rf-mb')||{};let ch=false;
 if(now-(g.t||0)>108e5){try{const res=await fetch('https://raw.githubusercontent.com/pvpoke/pvpoke/master/src/data/gamemaster.min.json',{cache:'no-cache'});if(res.ok){const d=compactGM(await res.json());if(d.p.length>500){let c=new Date().toISOString();try{const a=await fetch('https://api.github.com/repos/pvpoke/pvpoke/commits?path=src/data/gamemaster.min.json&per_page=1');if(a.ok){const j=await a.json();c=j[0].commit.committer.date;}}catch(e){}GM=d;GMT=c;GMF=false;IDX=null;ls.set('rf-gm6',{d,c,t:now});shareGM();ch=true;}}}catch(e){}}
 if(now-(raidMoves.t||0)>108e5){try{const ts=await fetch('https://raw.githubusercontent.com/alexelgt/game_masters/master/timestamp.json',{cache:'no-cache'});if(ts.ok){const u=(await ts.json()).uploadTime;
 if(u&&u===raidMoves.u)ls.set('rf-rm4',Object.assign({},raidMoves,{t:now}));

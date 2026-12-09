@@ -7,16 +7,16 @@ Notes for coding agents working on this repo. The README describes the app for u
 - `app.html`: the source: HTML, CSS and all app JS except the IV tab. **Edit this.**
 - `iv.js`: the IV tab. `build.js` inlines it into the page.
 - `build.js`: injects the fallback data into `app.html` and writes `index.html` (GitHub Pages) and `artifact.html` (page content only). Never edit those two by hand.
-  Usage: `node build.js <gamemaster.min.json> <rocketLineups.json> <GAME_MASTER.json> <pokebattler-raids.json> [dates…]`
+  Usage: `node build.js <gamemaster.min.json> <rocket.json> <GAME_MASTER.json> <pokebattler-raids.json> [dates…]`
 - `sw.js`, `manifest.webmanifest`: PWA. The service worker is network-first.
 
 No dependencies, no bundler, no CI. Plain JS in compact one-line style; follow it.
 
 ## Data
 
-The live data is refreshed in the browser at most every 3 h, except raid bosses (every 10 min while visible and on resume). Sources are PvPoke (stats, moves), ScrapedDuck (Rocket lineups), our LeekDuck feed (raid bosses), the alexelgt game master (raid moves, Max data) and Pokebattler (Max bosses). It's cached in `localStorage`. Raid bosses retain the last LeekDuck cache with an outdated warning on refresh failure; other sources fall back to embedded build data.
+The live data is refreshed in the browser at most every 3 h, except raid bosses and Rocket lineups (every 10 min while visible and on resume). Sources are PvPoke (stats, moves), our LeekDuck feeds (Rocket lineups and raid bosses), the alexelgt game master (raid moves, Max data) and Pokebattler (Max bosses). It's cached in `localStorage`. Raid and Rocket data retain the last available lineups with an outdated warning on refresh failure; other sources fall back to embedded build data.
 
-`scripts/scrape_raids.py` publishes `data/raids.json` via the manually/API-triggered `.github/workflows/update-raids.yml`. Never republish old data with a fresh timestamp after a scrape failure.
+`scripts/scrape_raids.py` and `scripts/scrape_rocket.py` publish `data/raids.json` and `data/rocket.json` via the manually/API-triggered `.github/workflows/update-raids.yml`. Never republish old data with a fresh timestamp after a scrape failure.
 
 The code between `//<transform>`, `//<calc>` and `//<raid>` markers is also run by `build.js` in Node (compacting the data and precomputing the all-time raid ranking). Keep those sections free of DOM access.
 
