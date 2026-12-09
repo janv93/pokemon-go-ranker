@@ -2,49 +2,6 @@
   "events": {
     "regular": [
       {
-        "start": "2026-12-07T20:00:00",
-        "end": "2026-12-08T10:00:00",
-        "event": false,
-        "b": [
-          [
-            "Alolan Diglett",
-            "1-Star Raids"
-          ],
-          [
-            "Shellder",
-            "1-Star Raids"
-          ],
-          [
-            "Tangela",
-            "1-Star Raids"
-          ],
-          [
-            "Shinx",
-            "1-Star Raids"
-          ],
-          [
-            "Alolan Exeggutor",
-            "3-Star Raids"
-          ],
-          [
-            "Rhydon",
-            "3-Star Raids"
-          ],
-          [
-            "Hippowdon",
-            "3-Star Raids"
-          ],
-          [
-            "Regidrago",
-            "5-Star Raids"
-          ],
-          [
-            "Mega Slowbro",
-            "Mega Raids"
-          ]
-        ]
-      },
-      {
         "start": "2026-12-08T10:00:00",
         "end": "2026-12-09T06:00:00",
         "event": true,
@@ -189,6 +146,6 @@
       }
     ]
   },
-  "updatedAt": "2026-12-09T21:30:42.478221+00:00",
+  "updatedAt": "2026-12-09T22:00:48.870599+00:00",
   "source": "https://leekduck.com/raids/manifest.json"
 }
