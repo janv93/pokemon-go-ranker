@@ -15,7 +15,7 @@ Built with Claude.
 ## Raid feed
 
 Raid bosses are scraped from [LeekDuck](https://leekduck.com/raid-bosses/) by
-`.github/workflows/update-raids.yml` and published to `data/raids.json`. The app
+`.github/workflows/scrape-data.yml` and published to `data/raids.json`. The app
 checks every 10 minutes while visible and on resume. If this feed is unavailable,
 invalid or more than 3 hours old, the app retains the last cached LeekDuck bosses
 and marks them as potentially outdated. A fetched timestamp does not guarantee
@@ -30,11 +30,11 @@ or outdated, the app retains the previous lineups and warns that they may be sta
 Either scrape can publish independently if the other fails; the workflow reports
 failure if either scrape fails.
 
-The workflow has no GitHub cron schedule. Run **Update LeekDuck data** manually in
+The workflow has no GitHub cron schedule. Run **Scrape data** manually in
 Actions, or configure an external timer to send a POST every 10 minutes:
 
 ```text
-https://api.github.com/repos/janv93/pokemon-go-ranker/actions/workflows/update-raids.yml/dispatches
+https://api.github.com/repos/janv93/pokemon-go-ranker/actions/workflows/scrape-data.yml/dispatches
 ```
 
 Headers: `Accept: application/vnd.github+json`,
