@@ -2,7 +2,7 @@ https://janv93.github.io/pokemon-go-ranker/
 
 Installable as an app (PWA).
 
-Pokémon GO rankings, always up to date with data from PvPoke, ScrapedDuck, Pokebattler and the game master:
+Pokémon GO rankings with data from LeekDuck, PvPoke, ScrapedDuck, Pokebattler and the game master:
 
 - **IV**: how your IVs rank in Little, Great, Ultra and Master League.
 - **Auto**: pick a Pokémon and see how it ranks among Pokémon of its own type in Rocket, Raid and Max Battles.
@@ -16,9 +16,10 @@ Built with Claude.
 
 Raid bosses are scraped from [LeekDuck](https://leekduck.com/raid-bosses/) by
 `.github/workflows/update-raids.yml` and published to `data/raids.json`. The app
-checks every 10 minutes while visible and on resume. It uses ScrapedDuck if this
-feed is unavailable, invalid or more than 3 hours old. A fetched timestamp does
-not guarantee that the source website itself is current.
+checks every 10 minutes while visible and on resume. If this feed is unavailable,
+invalid or more than 3 hours old, the app retains the last cached LeekDuck bosses
+and marks them as potentially outdated. A fetched timestamp does not guarantee
+that the source website itself is current.
 The feed includes current and near-future raid events; the app selects regular
 and shadow lineups using their start and end times in the device's timezone.
 
