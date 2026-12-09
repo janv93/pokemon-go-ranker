@@ -30,7 +30,7 @@ or outdated, the app retains the previous lineups and warns that they may be sta
 Either scrape can publish independently if the other fails; the workflow reports
 failure if either scrape fails.
 
-The workflow has no GitHub cron schedule. Run **Update raid bosses** manually in
+The workflow has no GitHub cron schedule. Run **Update LeekDuck data** manually in
 Actions, or configure an external timer to send a POST every 10 minutes:
 
 ```text

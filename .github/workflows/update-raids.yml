@@ -1,4 +1,4 @@
-name: Update raid bosses
+name: Update LeekDuck data
 
 on:
   workflow_dispatch:
