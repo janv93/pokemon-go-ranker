@@ -1,66 +1,194 @@
 {
-  "b": [
-    [
-      "Bagon",
-      "1-Star Raids"
+  "events": {
+    "regular": [
+      {
+        "start": "2026-12-07T20:00:00",
+        "end": "2026-12-08T10:00:00",
+        "event": false,
+        "b": [
+          [
+            "Alolan Diglett",
+            "1-Star Raids"
+          ],
+          [
+            "Shellder",
+            "1-Star Raids"
+          ],
+          [
+            "Tangela",
+            "1-Star Raids"
+          ],
+          [
+            "Shinx",
+            "1-Star Raids"
+          ],
+          [
+            "Alolan Exeggutor",
+            "3-Star Raids"
+          ],
+          [
+            "Rhydon",
+            "3-Star Raids"
+          ],
+          [
+            "Hippowdon",
+            "3-Star Raids"
+          ],
+          [
+            "Regidrago",
+            "5-Star Raids"
+          ],
+          [
+            "Mega Slowbro",
+            "Mega Raids"
+          ]
+        ]
+      },
+      {
+        "start": "2026-12-08T10:00:00",
+        "end": "2026-12-09T06:00:00",
+        "event": true,
+        "b": [
+          [
+            "Bagon",
+            "1-Star Raids"
+          ],
+          [
+            "Litten",
+            "1-Star Raids"
+          ],
+          [
+            "Frigibax",
+            "1-Star Raids"
+          ],
+          [
+            "Raichu",
+            "3-Star Raids"
+          ],
+          [
+            "Garchomp",
+            "3-Star Raids"
+          ],
+          [
+            "Rillaboom",
+            "3-Star Raids"
+          ],
+          [
+            "Regidrago",
+            "5-Star Raids"
+          ],
+          [
+            "Mega Slowbro",
+            "Mega Raids"
+          ]
+        ]
+      },
+      {
+        "start": "2026-12-09T06:00:00",
+        "end": "2026-12-14T20:00:00",
+        "event": true,
+        "b": [
+          [
+            "Bagon",
+            "1-Star Raids"
+          ],
+          [
+            "Litten",
+            "1-Star Raids"
+          ],
+          [
+            "Frigibax",
+            "1-Star Raids"
+          ],
+          [
+            "Raichu",
+            "3-Star Raids"
+          ],
+          [
+            "Garchomp",
+            "3-Star Raids"
+          ],
+          [
+            "Rillaboom",
+            "3-Star Raids"
+          ],
+          [
+            "Latias",
+            "5-Star Raids"
+          ],
+          [
+            "Latios",
+            "5-Star Raids"
+          ],
+          [
+            "Heatran",
+            "5-Star Raids"
+          ],
+          [
+            "Cobalion",
+            "5-Star Raids"
+          ],
+          [
+            "Terrakion",
+            "5-Star Raids"
+          ],
+          [
+            "Virizion",
+            "5-Star Raids"
+          ],
+          [
+            "Regieleki",
+            "5-Star Raids"
+          ],
+          [
+            "Regidrago",
+            "5-Star Raids"
+          ],
+          [
+            "Mega Gengar",
+            "Mega Raids"
+          ]
+        ]
+      }
     ],
-    [
-      "Litten",
-      "1-Star Raids"
-    ],
-    [
-      "Frigibax",
-      "1-Star Raids"
-    ],
-    [
-      "Raichu",
-      "3-Star Raids"
-    ],
-    [
-      "Garchomp",
-      "3-Star Raids"
-    ],
-    [
-      "Rillaboom",
-      "3-Star Raids"
-    ],
-    [
-      "Regidrago",
-      "5-Star Raids"
-    ],
-    [
-      "Mega Slowbro",
-      "Mega Raids"
-    ],
-    [
-      "Shadow Dratini",
-      "1-Star Raids"
-    ],
-    [
-      "Shadow Cacnea",
-      "1-Star Raids"
-    ],
-    [
-      "Shadow Inkay",
-      "1-Star Raids"
-    ],
-    [
-      "Shadow Onix",
-      "3-Star Raids"
-    ],
-    [
-      "Shadow Lapras",
-      "3-Star Raids"
-    ],
-    [
-      "Shadow Stantler",
-      "3-Star Raids"
-    ],
-    [
-      "Shadow Dialga",
-      "5-Star Raids"
+    "shadow": [
+      {
+        "start": "2026-12-02T06:00:00",
+        "end": "2027-01-05T20:00:00",
+        "event": false,
+        "b": [
+          [
+            "Shadow Dratini",
+            "1-Star Raids"
+          ],
+          [
+            "Shadow Cacnea",
+            "1-Star Raids"
+          ],
+          [
+            "Shadow Inkay",
+            "1-Star Raids"
+          ],
+          [
+            "Shadow Onix",
+            "3-Star Raids"
+          ],
+          [
+            "Shadow Lapras",
+            "3-Star Raids"
+          ],
+          [
+            "Shadow Stantler",
+            "3-Star Raids"
+          ],
+          [
+            "Shadow Dialga",
+            "5-Star Raids"
+          ]
+        ]
+      }
     ]
-  ],
-  "updatedAt": "2026-12-09T10:18:46.015311+00:00",
-  "source": "https://leekduck.com/raid-bosses/"
+  },
+  "updatedAt": "2026-12-09T10:33:49.633078+00:00",
+  "source": "https://leekduck.com/raids/manifest.json"
 }
