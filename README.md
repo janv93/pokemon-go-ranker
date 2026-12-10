@@ -17,18 +17,20 @@ Built with Claude.
 Raid bosses are scraped from [LeekDuck](https://leekduck.com/raid-bosses/) by
 `.github/workflows/scrape-data.yml` and published to `data/raids.json`. The app
 checks every 10 minutes while visible and on resume. If this feed is unavailable,
-invalid or more than 3 hours old, the app retains the last cached LeekDuck bosses
-and marks them as potentially outdated. A fetched timestamp does not guarantee
-that the source website itself is current.
+invalid, the app retains the last cached LeekDuck bosses and marks them as
+potentially outdated.
 The feed includes current and near-future raid events; the app selects regular
 and shadow lineups using their start and end times in the device's timezone.
 
 The same workflow also publishes Rocket lineups from
 [LeekDuck](https://leekduck.com/rocket-lineups/) to `data/rocket.json`. The app
 checks the feed every 10 minutes while visible and on resume. If it is unavailable
-or outdated, the app retains the previous lineups and warns that they may be stale.
+or invalid, the app retains the previous lineups and warns that they may be stale.
 Either scrape can publish independently if the other fails; the workflow reports
-failure if either scrape fails.
+failure if either scrape fails. Feeds are committed only when their data changes;
+their timestamps indicate the last change, not the last successful scrape. The
+app cannot detect a failed scrape while an otherwise valid published feed remains
+available, so monitor workflow failures separately.
 
 The workflow has no GitHub cron schedule. Run **Scrape data** manually in
 Actions, or configure an external timer to send a POST every 10 minutes:

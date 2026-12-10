@@ -6,9 +6,10 @@ const now=Date.now(),g=[['Fire-type Female Grunt','fire',[['Litwick'],['Magmar']
 const feed={g,updatedAt:new Date(now).toISOString()};
 async function validate(data,error){const urls=[],fetch=async u=>{urls.push(u);return {ok:true,json:async()=>data};};
 const run=new Function('fetch',fetchBody+';return fetchRocket;')(fetch);
-if(error)await assert.rejects(run(now),error);else assert.deepEqual(await run(now),{d:{g},c:feed.updatedAt});
+if(error)await assert.rejects(run(now),error);else assert.deepEqual(await run(now),{d:{g},c:data.updatedAt});
 assert.equal(urls.length,1);assert(urls[0].includes('/pokemon-go-ranker/main/data/rocket.json'));}
-(async()=>{await validate(feed);await validate({...feed,updatedAt:new Date(now-4*36e5).toISOString()},/older than 3 hours/);
+(async()=>{await validate(feed);await validate({...feed,updatedAt:new Date(now-4*36e5).toISOString()});
+await validate({...feed,updatedAt:new Date(now+6e5).toISOString()},/invalid/);
 await validate({...feed,g:[['Grunt','',[],1]]},/invalid/);await validate({...feed,g:[]},/invalid/);
 const cache=new Map(),calls=[],ls={get:k=>cache.get(k),set:(k,v)=>cache.set(k,v)},notify=()=>calls.push('render'),warn=()=>{};
 let offline=false,requests=0;
