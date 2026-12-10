@@ -2,45 +2,6 @@
   "events": {
     "regular": [
       {
-        "start": "2026-12-08T10:00:00",
-        "end": "2026-12-09T06:00:00",
-        "event": true,
-        "b": [
-          [
-            "Bagon",
-            "1-Star Raids"
-          ],
-          [
-            "Litten",
-            "1-Star Raids"
-          ],
-          [
-            "Frigibax",
-            "1-Star Raids"
-          ],
-          [
-            "Raichu",
-            "3-Star Raids"
-          ],
-          [
-            "Garchomp",
-            "3-Star Raids"
-          ],
-          [
-            "Rillaboom",
-            "3-Star Raids"
-          ],
-          [
-            "Regidrago",
-            "5-Star Raids"
-          ],
-          [
-            "Mega Slowbro",
-            "Mega Raids"
-          ]
-        ]
-      },
-      {
         "start": "2026-12-09T06:00:00",
         "end": "2026-12-14T20:00:00",
         "event": true,
@@ -146,6 +107,6 @@
       }
     ]
   },
-  "updatedAt": "2026-12-10T16:00:56.098534+00:00",
-  "source": "https://leekduck.com/raids/manifest.json"
+  "source": "https://leekduck.com/raids/manifest.json",
+  "updatedAt": "2026-12-10T18:00:55.523865+00:00"
 }
