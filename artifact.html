@@ -368,9 +368,9 @@ const best=BEST=ROWS[0].tot,vis=ROWS.slice(0,20);
 o.innerHTML='<div class="tw"><table><thead><tr><th>#</th><th>Pokémon</th><th>Fast move</th><th class="n" title="Speed relative to #1">Speed %</th></tr></thead><tbody>'+vis.map(r=>rowHtml(r,r.tot===best)).join('')+'</tbody></table></div>';}
 
 function srcLine(source,t,fallback){const d=new Date(t);return source+', '+(isNaN(d)?String(t):d.toLocaleString([],{dateStyle:'medium',timeStyle:'short'}))+(fallback?' (fallback)':' (latest)');}
-function rocketSrc(){return srcLine('Lineups: LeekDuck',RKT,RKF).replace(/ \((latest|fallback)\)$/,RKE?' (unavailable or outdated)':RKF?' (fallback)':' (fetched)');}
+function rocketSrc(){return srcLine('Lineups: LeekDuck',RKT,RKF).replace(/ \((latest|fallback)\)$/,RKE?' (unavailable or outdated)':RKF?' (fallback)':' (last changed)');}
 function setSrc(){$('src').textContent=rocketSrc()+'\n'+srcLine('Stats: PvPoke',GMT,GMF);}
-function raidSrc(label){const d=new Date(RDT);return label+': LeekDuck'+(RDT&&!isNaN(d)?', '+d.toLocaleString([],{dateStyle:'medium',timeStyle:'short'}):'')+(RDE?' (unavailable or outdated)':' (fetched)');}
+function raidSrc(label){const d=new Date(RDT);return label+': LeekDuck'+(RDT&&!isNaN(d)?', '+d.toLocaleString([],{dateStyle:'medium',timeStyle:'short'}):'')+(RDE?' (unavailable or outdated)':' (last changed)');}
 function setRaidSrc(){$('rsrc').textContent=raidSrc('Bosses')+'\n'+srcLine('Moves: game master (alexelgt)',RMT,RMF)+'\n'+srcLine('Stats: PvPoke',GMT,GMF);}
 
 // events
@@ -797,8 +797,8 @@ function init(){$('tl').value=$('atl').value=S.tl;fillGrunts();setSrc();shareGM(
 function shareGM(){dispatchEvent(new CustomEvent('gamemaster',{detail:{d:GM.d,date:GMT,fallback:GMF}}));}
 // cached live data from earlier visits (drop caches from older versions)
 try{['rf-gm','rf-gm2','rf-gm3','rf-gm4','rf-gm5','rf-rk','rf-rm','rf-rm2','rf-rm3','rf-overall','rf-overall2','rf-overall3','rf-overall4','rf-overall5','rf-overall6','rf-overall7','rf-overall8','rf-overall9','gm7'].forEach(k=>localStorage.removeItem(k));}catch(e){}
-(()=>{const g=ls.get('rf-gm6'),r=ls.get('rf-rk3'),d=ls.get('rf-rd'),m=ls.get('rf-rm4'),x=ls.get('rf-mb');if(g&&g.d&&g.d.p&&g.d.c){GM=g.d;GMT=g.c;GMF=false;}if(r&&r.d&&r.d.g&&r.d.g.length){RK=r.d;RKT=r.c;RKF=false;RKE=!(Date.now()-Date.parse(r.c)<=108e5);}
-if(d&&d.s==='LeekDuck'&&d.e&&d.d&&d.d.b&&d.d.b.length){RD=d.d;RDT=d.c;RDE=!(Date.now()-Date.parse(d.c)<=108e5);}if(m&&m.d&&Object.keys(m.d).length&&m.x&&m.x.d){RM=m.d;MX=m.x;RMT=m.c;RMF=false;}if(x&&x.d&&x.d.b&&x.d.b.length){MB=x.d;MBT=x.c;MBF=false;}})();
+(()=>{const g=ls.get('rf-gm6'),r=ls.get('rf-rk3'),d=ls.get('rf-rd'),m=ls.get('rf-rm4'),x=ls.get('rf-mb');if(g&&g.d&&g.d.p&&g.d.c){GM=g.d;GMT=g.c;GMF=false;}if(r&&r.d&&r.d.g&&r.d.g.length){RK=r.d;RKT=r.c;RKF=false;RKE=!(Date.now()-r.t<=108e5);}
+if(d&&d.s==='LeekDuck'&&d.e&&d.d&&d.d.b&&d.d.b.length){RD=d.d;RDT=d.c;RDE=!(Date.now()-d.t<=108e5);}if(m&&m.d&&Object.keys(m.d).length&&m.x&&m.x.d){RM=m.d;MX=m.x;RMT=m.c;RMF=false;}if(x&&x.d&&x.d.b&&x.d.b.length){MB=x.d;MBT=x.c;MBF=false;}})();
 init();
 
 function selectRaidEvents(events,now){const all=[];
@@ -811,12 +811,12 @@ if(!active.length)throw new Error('No current '+kind+' raid event');all.push(...
 return {b:all};}
 async function fetchRaids(now){const res=await fetch('https://raw.githubusercontent.com/janv93/pokemon-go-ranker/main/data/raids.json',{cache:'no-cache',signal:AbortSignal.timeout(15000)});
 if(!res.ok)throw new Error('Raid feed HTTP '+res.status);const d=await res.json(),age=now-Date.parse(d.updatedAt);
-if(!d.events||!Number.isFinite(age)||age< -3e5||age>108e5)throw new Error('Raid feed invalid or older than 3 hours');
+if(!d.events||!Number.isFinite(age)||age< -3e5)throw new Error('Raid feed invalid');
 return {d:selectRaidEvents(d.events,now),e:d.events,c:d.updatedAt,s:'LeekDuck'};}
 let RAID_REFRESHING=false;
 async function refreshRaids(){if(RAID_REFRESHING)return;const now=Date.now(),raids=ls.get('rf-rd')||{};
 RAID_REFRESHING=true;
-try{let result;if(now-(raids.t||0)<=6e5&&now-Date.parse(raids.c)<=108e5&&raids.s==='LeekDuck'&&raids.e){try{result={...raids,d:selectRaidEvents(raids.e,now)};}catch(e){console.warn('Cached raid events unavailable; refreshing',e);}}
+try{let result;if(now-(raids.t||0)<=6e5&&raids.s==='LeekDuck'&&raids.e){try{result={...raids,d:selectRaidEvents(raids.e,now)};}catch(e){console.warn('Cached raid events unavailable; refreshing',e);}}
 if(!result)result={...await fetchRaids(now),t:now};
 const {d,c}=result,changed=JSON.stringify(d)!==JSON.stringify(RD);
 if(changed)RD=d;RDT=c;RDE=false;ls.set('rf-rd',result);setRaidSrc();setAutoSrc();
@@ -825,11 +825,11 @@ catch(e){console.warn('Raid refresh failed; retaining previous bosses',e);RDE=tr
 refreshRaids();
 async function fetchRocket(now){const res=await fetch('https://raw.githubusercontent.com/janv93/pokemon-go-ranker/main/data/rocket.json',{cache:'no-cache',signal:AbortSignal.timeout(15000)});
 if(!res.ok)throw new Error('Rocket feed HTTP '+res.status);const data=await res.json(),age=now-Date.parse(data.updatedAt);
-if(!Number.isFinite(age)||age< -3e5||age>108e5||!Array.isArray(data.g)||!data.g.length||!data.g.every(x=>Array.isArray(x)&&x.length===4&&typeof x[0]==='string'&&x[0].trim()&&typeof x[1]==='string'&&Array.isArray(x[2])&&x[2].length===3&&x[2].every(s=>Array.isArray(s)&&s.length&&s.every(n=>typeof n==='string'&&n.trim()))&&[1,1.05,1.15].includes(x[3])))throw new Error('Rocket feed invalid or older than 3 hours');
+if(!Number.isFinite(age)||age< -3e5||!Array.isArray(data.g)||!data.g.length||!data.g.every(x=>Array.isArray(x)&&x.length===4&&typeof x[0]==='string'&&x[0].trim()&&typeof x[1]==='string'&&Array.isArray(x[2])&&x[2].length===3&&x[2].every(s=>Array.isArray(s)&&s.length&&s.every(n=>typeof n==='string'&&n.trim()))&&[1,1.05,1.15].includes(x[3])))throw new Error('Rocket feed invalid');
 return {d:{g:data.g},c:data.updatedAt};}
 let ROCKET_REFRESHING=false;
 async function refreshRocket(){if(ROCKET_REFRESHING)return;const now=Date.now(),r=ls.get('rf-rk3')||{};
-if(now-(r.t||0)<=6e5&&now-Date.parse(r.c)<=108e5)return;ROCKET_REFRESHING=true;
+if(now-(r.t||0)<=6e5)return;ROCKET_REFRESHING=true;
 try{const {d,c}=await fetchRocket(now),changed=JSON.stringify(d)!==JSON.stringify(RK);
 if(changed)RK=d;RKT=c;RKF=false;RKE=false;ls.set('rf-rk3',{d,c,t:now});setSrc();setAutoSrc();
 if(changed){fillGrunts();run();autoReset();runAuto();}}

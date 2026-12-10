@@ -1,10 +1,11 @@
-import json
 import re
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.request import Request, urlopen
 
 from bs4 import BeautifulSoup
+
+from feed import write_feed
 
 
 URL = "https://leekduck.com/rocket-lineups/"
@@ -55,12 +56,10 @@ def main():
     with urlopen(request, timeout=30) as response:
         lineups = parse_lineups(response.read().decode("utf-8"))
     output = Path(__file__).resolve().parents[1] / "data" / "rocket.json"
-    output.parent.mkdir(exist_ok=True)
-    output.write_text(json.dumps({
+    write_feed(output, {
         "g": lineups,
-        "updatedAt": datetime.now(timezone.utc).isoformat(),
         "source": URL,
-    }, ensure_ascii=True, indent=2) + "\n")
+    }, datetime.now(timezone.utc).isoformat())
     print(f"Scraped {len(lineups)} Rocket lineups from {URL}")
 
 

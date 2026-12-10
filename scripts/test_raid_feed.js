@@ -11,7 +11,7 @@ async function check(feed,error){const urls=[];
 const fetch=async url=>{urls.push(url);return {ok:true,json:async()=>feed};};
 const {fetchRaids}=make(fetch,console);
 if(error)await assert.rejects(fetchRaids(now),error);
-else{const result=await fetchRaids(now);assert.equal(result.s,'LeekDuck');assert.deepEqual(result.d.b,[...latest,...shadow]);assert.equal(result.c,fresh.updatedAt);}
+else{const result=await fetchRaids(now);assert.equal(result.s,'LeekDuck');assert.deepEqual(result.d.b,[...latest,...shadow]);assert.equal(result.c,feed.updatedAt);}
 assert.equal(urls.length,1);assert(urls[0].includes('janv93/pokemon-go-ranker'));
 }
 (async()=>{
@@ -22,7 +22,8 @@ const overlap={...fresh.events,regular:[event('2026-12-09T00:00:00','2026-12-12T
 assert.deepEqual(selectRaidEvents(overlap,Date.parse('2026-12-09T08:00:00')).b,[...latest,...shadow]);
 assert.throws(()=>selectRaidEvents(fresh.events,Date.parse('2026-12-20T08:00:00')),/No current regular/);
 await check(fresh);
-await check({...fresh,updatedAt:new Date(now-4*36e5).toISOString()},/older than 3 hours/);
+await check({...fresh,updatedAt:new Date(now-4*36e5).toISOString()});
+await check({...fresh,updatedAt:new Date(now+6e5).toISOString()},/invalid/);
 await check({...fresh,updatedAt:'invalid'},/invalid/);
 await check({...fresh,events:{...fresh.events,regular:[]}},/Missing regular/);
 const refreshBody=src.slice(src.indexOf('let RAID_REFRESHING='),src.indexOf('\nrefreshRaids();'));

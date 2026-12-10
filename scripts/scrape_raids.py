@@ -6,6 +6,8 @@ from urllib.request import Request, urlopen
 
 from bs4 import BeautifulSoup
 
+from feed import write_feed
+
 
 BASE_URL = "https://leekduck.com"
 URL = BASE_URL + "/raids/manifest.json"
@@ -106,13 +108,10 @@ def main():
     now = datetime.now(timezone.utc)
     events = collect_events(json.loads(fetch(URL)), now)
     output = Path(__file__).resolve().parents[1] / "data" / "raids.json"
-    output.parent.mkdir(exist_ok=True)
-    payload = {
+    write_feed(output, {
         "events": events,
-        "updatedAt": now.isoformat(),
         "source": URL,
-    }
-    output.write_text(json.dumps(payload, ensure_ascii=True, indent=2) + "\n")
+    }, now.isoformat())
     for kind, entries in events.items():
         for entry in entries:
             print(f"{kind}: {entry['start']} to {entry['end']}: {entry['b']}")
