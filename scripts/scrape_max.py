@@ -109,6 +109,8 @@ def collect_events(events, now, get):
         raise ValueError("Invalid LeekDuck event feed")
 
     result = []
+    candidate_ids = []
+    eligible_ids = []
     for event in events:
         if not isinstance(event, dict):
             raise ValueError("Invalid LeekDuck event")
@@ -117,6 +119,7 @@ def collect_events(events, now, get):
             raise ValueError(f"Invalid LeekDuck event ID: {event_id!r}")
         if not MAX_EVENT.search(event_id):
             continue
+        candidate_ids.append(event_id)
         start = parse_event_date(event.get("start"))
         end = parse_event_date(event.get("end"))
         if start >= end:
@@ -124,6 +127,7 @@ def collect_events(events, now, get):
         if start > now + timedelta(days=30) or end < now - timedelta(days=1):
             continue
 
+        eligible_ids.append(event_id)
         bosses = parse_max_battles(get(f"{BASE_URL}/events/{event_id}/"))
         if bosses:
             result.append({
@@ -133,7 +137,11 @@ def collect_events(events, now, get):
             })
 
     if not result:
-        raise ValueError("No current or near-future Max Battle bosses found")
+        raise ValueError(
+            "No current or near-future Max Battle bosses found "
+            f"(matching event IDs: {candidate_ids[:20]!r}; "
+            f"within date window: {eligible_ids[:20]!r})"
+        )
     return result
 
 
