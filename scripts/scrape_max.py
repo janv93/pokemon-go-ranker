@@ -111,6 +111,7 @@ def collect_events(events, now, get):
     result = []
     candidate_ids = []
     eligible_ids = []
+    empty_pages = []
     for event in events:
         if not isinstance(event, dict):
             raise ValueError("Invalid LeekDuck event")
@@ -128,19 +129,26 @@ def collect_events(events, now, get):
             continue
 
         eligible_ids.append(event_id)
-        bosses = parse_max_battles(get(f"{BASE_URL}/events/{event_id}/"))
+        html = get(f"{BASE_URL}/events/{event_id}/")
+        bosses = parse_max_battles(html)
         if bosses:
             result.append({
                 "start": event["start"],
                 "end": event["end"],
                 "b": bosses,
             })
+        else:
+            content = BeautifulSoup(html, "html.parser").select_one(".page-content")
+            headings = [h.get_text(" ", strip=True) for h in content.select("h2, h3, h4")]
+            names = [name.get_text(" ", strip=True) for name in content.select(".pkmn-name")]
+            empty_pages.append(f"{event_id}: headings={headings!r}, Pokemon={names!r}")
 
     if not result:
         raise ValueError(
             "No current or near-future Max Battle bosses found "
             f"(matching event IDs: {candidate_ids[:20]!r}; "
-            f"within date window: {eligible_ids[:20]!r})"
+            f"within date window: {eligible_ids[:20]!r}; "
+            f"empty pages: {empty_pages[:10]!r})"
         )
     return result
 
