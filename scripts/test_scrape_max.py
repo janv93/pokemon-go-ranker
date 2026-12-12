@@ -69,13 +69,35 @@ class MaxBattleScraperTests(unittest.TestCase):
 
         def get(url):
             urls.append(url)
+            if url.endswith(("/ordinary-event/", "/gbl-season_cup-2026/")):
+                return "<div class='page-content'><h1>Ordinary Event</h1></div>"
             return page('<h2 id="max-battles" class="event-section-header">Max Battles</h2>')
 
         result = collect_events(events, now, get)
         self.assertEqual(len(result), 2)
-        self.assertEqual(len(urls), 2)
+        self.assertEqual(len(urls), 4)
         self.assertEqual(result[0]["start"], "2026-12-10T10:00:00Z")
         self.assertTrue(all(x["b"][0]["gigantamax"] for x in result))
+
+    def test_collects_max_battles_from_current_season_event(self):
+        now = datetime(2026, 12, 12, 12, tzinfo=timezone.utc)
+        event = {
+            "eventID": "daydream-destinations",
+            "start": "2026-12-01T10:00:00Z",
+            "end": "2027-01-05T10:00:00Z",
+        }
+        html = page(
+            '<h2 id="max-battles" class="event-section-header">Max Battles</h2>'
+            '<h3>Three-Star Max Battles</h3>',
+            name="Chansey",
+            title="Daydream Destinations",
+        )
+
+        result = collect_events([event], now, lambda _: html)
+
+        self.assertEqual(result[0]["b"], [
+            {"name": "Chansey", "gigantamax": False, "tier": "3"},
+        ])
 
     def test_rejects_empty_or_invalid_event_pages(self):
         with self.assertRaisesRegex(ValueError, "no page content"):

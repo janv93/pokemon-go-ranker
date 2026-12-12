@@ -133,19 +133,30 @@ def collect_events(events, now, get):
         event_id = event.get("eventID")
         if not isinstance(event_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]+", event_id):
             raise ValueError(f"Invalid LeekDuck event ID: {event_id!r}")
-        if not MAX_EVENT.search(event_id):
-            continue
-        candidate_ids.append(event_id)
         start = parse_event_date(event.get("start"))
         end = parse_event_date(event.get("end"))
         if start >= end:
             raise ValueError("Invalid LeekDuck event interval")
-        if start > now + timedelta(days=30) or end < now - timedelta(days=1):
+        is_current = start <= now < end
+        if not is_current and (
+            not MAX_EVENT.search(event_id)
+            or start > now + timedelta(days=30)
+            or end < now - timedelta(days=1)
+        ):
             continue
 
+        candidate_ids.append(event_id)
         eligible_ids.append(event_id)
         html = get(f"{BASE_URL}/events/{event_id}/")
         bosses = parse_max_battles(html)
+        if is_current and not bosses:
+            page = BeautifulSoup(html, "html.parser")
+            content = page.select_one(".page-content")
+            if content:
+                print(
+                    f"No Max Battle section in current event {event_id}: "
+                    f"{[h.get_text(' ', strip=True) for h in content.select('h1, h2, h3, h4')]}"
+                )
         if bosses:
             result.append({
                 "start": event["start"],
