@@ -3,7 +3,7 @@ const src=fs.readFileSync(path.join(__dirname,'../app.html'),'utf8'),built=fs.re
 const obj=name=>JSON.parse(built.match(new RegExp('let '+name+'=(\\{.*?\\});'))[1]);
 const GM=obj('GM'),MX=obj('MX'),MB=obj('MB');
 const poolCode=src.slice(src.indexOf('let MXC=null,MXK=[];'),src.indexOf('\nfunction resolveMaxBoss'));
-const maxPool=new Function('GM','MX','MB','ML','currentMaxBossRows','MAX_POWER','GMAX_POWER','maxMoveName',poolCode+';return maxPool;')(GM,MX,MB,null,()=>[],350,450,x=>x);
+const maxPool=new Function('GM','MX','MB','currentMaxBossRows','MAX_POWER','GMAX_POWER','maxMoveName',poolCode+';return maxPool;')(GM,MX,MB,()=>[],350,450,x=>x);
 const autoCode=src.slice(src.indexOf('const aWords='),src.indexOf('\nconst asug='));
 const famCalls=[],auto=new Function('GM','maxPool','famLinks','esc',autoCode+';return {aMatch,aFind,autoFamLinks,autoGmaxSelection};')(GM,maxPool,(...args)=>{famCalls.push(args);return 'family';},x=>x);
 const matches=auto.aMatch('G-Max Inteleon');
