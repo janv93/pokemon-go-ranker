@@ -2,7 +2,7 @@ https://janv93.github.io/pokemon-go-ranker/
 
 Installable as an app (PWA).
 
-Pokémon GO rankings with data from LeekDuck, Snack Nap, PvPoke, Pokebattler and the game master:
+Pokémon GO rankings with data from LeekDuck, PvPoke, Pokebattler and the game master:
 
 - **IV**: how your IVs rank in Little, Great, Ultra and Master League.
 - **Auto**: pick a Pokémon and see how it ranks among Pokémon of its own type in Rocket, Raid and Max Battles.
@@ -22,12 +22,9 @@ potentially outdated.
 The feed includes current and near-future raid events; the app selects regular
 and shadow lineups using their start and end times in the device's timezone.
 
-The same workflow publishes the current Power Spot roster from
-[Snack Nap](https://www.snacknap.com/max-battles) to `data/max.json` every
-15 minutes. This live roster is the only source for current Max Battle bosses;
-Pokebattler remains the source for historical boss stats. On refresh failure,
-the app keeps its cached roster and warns that it may be stale; it does not fall
-back to Pokebattler's current-boss flags.
+Current and historical Max Battle bosses and stats come from Pokebattler.
+Entries with a date range are shown only while it is active; past entries and
+upcoming entries outside their active range are excluded.
 
 The same workflow also publishes Rocket lineups from
 [LeekDuck](https://leekduck.com/rocket-lineups/) to `data/rocket.json`. The app
@@ -68,5 +65,4 @@ node scripts/test_rocket_feed.js
 node scripts/test_max_feed.js
 python scripts/scrape_raids.py
 python scripts/scrape_rocket.py
-python scripts/scrape_max.py
 ```

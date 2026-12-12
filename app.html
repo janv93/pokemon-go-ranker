@@ -216,8 +216,8 @@ const g=[],s=[],seen=new Set();(((by.SOURDOUGH_MOVE_MAPPING_SETTINGS||{}).sourdo
 const t={};(((by.BREAD_MOVE_MAPPING_SETTINGS||{}).breadMoveMappings||{}).mappings||[]).forEach(m=>{const v=mv(m.move);if(v)t[v[0]]=v[1];});
 return {d:[...d],g,s,t};}
 // Pokebattler raids: Max bosses [id, tier, 0 current / 1 past / 2 upcoming, hp, cpm, meter multiplier, meter decimals, verified], tier defaults, Dynamax list
-function compactMax(r){const b=[],t={};(r.tiers||[]).forEach(x=>{const m=String(x.tier).match(/^RAID_LEVEL_(\d(?:_\d)?)_MAX(?:_(LEGACY|FUTURE))?$/);if(!m)return;const st=m[2]==='LEGACY'?1:m[2]==='FUTURE'?2:0,i=x.info||{};if(i.hp)t[m[1]]=[i.hp,i.cpm];
-(x.raids||[]).forEach(y=>{const s=y.bossStats||i,future=st===0&&y.upcoming===true;if(y.pokemon&&s.hp)b.push([y.pokemon,m[1],future?2:st,s.hp,s.cpm,s.maxEnergyMultiplier||1,s.maxEnergyDecimals||0,s.source==='MAX_BOSS_STATS'?1:0]);});});
+function compactMax(r,now=Date.now()){const b=[],t={},dateMs=v=>typeof v==='number'&&Number.isFinite(v)?v:typeof v==='string'&&v.trim()?Date.parse(v):NaN;(r.tiers||[]).forEach(x=>{const m=String(x.tier).match(/^RAID_LEVEL_(\d(?:_\d)?)_MAX(?:_(LEGACY|FUTURE))?$/);if(!m)return;const st=m[2]==='LEGACY'?1:m[2]==='FUTURE'?2:0,i=x.info||{};if(i.hp)t[m[1]]=[i.hp,i.cpm];
+(x.raids||[]).forEach(y=>{const s=y.bossStats||i,start=dateMs(y.startDate),end=dateMs(y.endDate),past=st===1||Number.isFinite(end)&&end<=now,future=st===2||y.upcoming===true||Number.isFinite(start)&&start>now;if(y.pokemon&&s.hp)b.push([y.pokemon,m[1],past?1:future?2:0,s.hp,s.cpm,s.maxEnergyMultiplier||1,s.maxEnergyDecimals||0,s.source==='MAX_BOSS_STATS'?1:0,Number.isFinite(start)?start:0,Number.isFinite(end)?end:0]);});});
 return {b,t,dm:r.dynamaxPokemon||[]};}
 //</transform>
 let GM=/*GM*/null/*/GM*/;
@@ -227,9 +227,7 @@ let RM=/*RM*/null/*/RM*/;
 let RO=/*RO*/null/*/RO*/;
 let MX=/*MX*/null/*/MX*/;
 let MB=/*MB*/null/*/MB*/;
-let ML=/*ML*/null/*/ML*/;
 let GMT=/*GMT*/''/*/GMT*/,RKT=/*RKT*/''/*/RKT*/,RMT=/*RMT*/''/*/RMT*/,MBT=/*MBT*/''/*/MBT*/,GMF=true,RKF=true,RKE=false,RMF=true,MBF=true;
-let MLT=ML&&ML.updatedAt||'',MLF=true;
 let RDT='',RDE=true;
 
 const $=id=>document.getElementById(id);
@@ -481,7 +479,7 @@ if(p[0]==='gmax')return 'G-Max '+w;if(/^(behemoth|dynamax)/.test(p[1]||''))retur
 const maxStars=st=>parseFloat(String(st).replace('_','.'));
 // who can join: Dynamax (game master), Gigantamax that have been out, Zacian, Zamazenta and Eternatus with their own Max Move
 let MXC=null,MXK=[];
-function maxPool(){if(MXK[0]===GM&&MXK[1]===MX&&MXK[2]===MB&&MXK[3]===ML)return MXC;MXK=[GM,MX,MB,ML];
+function maxPool(){if(MXK[0]===GM&&MXK[1]===MX&&MXK[2]===MB)return MXC;MXK=[GM,MX,MB];
 const byId=new Map(GM.p.map(x=>[x[0],x])),formId=f=>f.toLowerCase().replace(/_normal$/,'').replace(/_alola$/,'_alolan');
 const find=(sp,form)=>{const x=form&&byId.get(formId(form))||byId.get(sp.toLowerCase());return x&&!(x[7]&8)?x:null;};
 const list=[],seen=new Set(),add=(x,kind,mv)=>{const k=x[0]+kind;if(seen.has(k))return;seen.add(k);list.push({x,kind,mv,types:x[5].split('/')});};
@@ -502,15 +500,11 @@ while(s){const x=byId.get(s);if(x)return x;const i=s.lastIndexOf('_');if(i<0)ret
 function maxBoss(id,stars,hp,bossCpm,M,d){const x=resolveMaxBoss(id);if(!x)return;const g=/_GIGANTAMAX$/.test(id);
 const moves=(GM.c[x[0]]||[]).filter(k=>k[0]!=='*').map(raidMove).filter(c=>c&&c[3]<0);if(!moves.length)return;
 return {key:x[0]+(g?'_g':''),label:(g?'G-Max ':'')+x[1],stars,x,types:x[5].split('/'),hp,M,d,atk:(x[2]+15)*bossCpm,def:(x[3]+15)*bossCpm,moves};}
-const MAX_UNKNOWN=new Set();
-function currentMaxBossRows(){const rows=[],seen=new Set(),names=new Map(GM.p.map(x=>[x[1].toLowerCase(),x]));
-const add=v=>{const regional=v.name.replace(/^(Alolan|Galarian|Hisuian|Paldean)\s+(.+)$/i,'$2 ($1)'),x=names.get(v.name.toLowerCase())||names.get(regional.toLowerCase());if(!x){if(!MAX_UNKNOWN.has(v.name)){console.warn('Unknown current Max Battle Pokémon: '+v.name);MAX_UNKNOWN.add(v.name);}return;}MAX_UNKNOWN.delete(v.name);const id=x[0].toUpperCase()+(v.gigantamax?'_GIGANTAMAX':'');if(seen.has(id))return;seen.add(id);
-const old=MB.b.find(b=>b[0]===id),tier=v.tier,defaults=MB.t[tier]||MB.t['5']||[15000,0.75];
-rows.push(old?[old[0],tier,0,old[3],old[4],old[5],old[6],old[7]]:[id,tier,0,defaults[0],defaults[1],1,0,0]);};
-(ML&&ML.current||[]).forEach(add);
-return rows;}
+function currentMaxBossRows(now=Date.now()){const seen=new Set();return MB.b.filter(b=>{const id=b[0],start=b[8],end=b[9],hasRange=Number.isFinite(start)&&start>0||Number.isFinite(end)&&end>0,current=b[2]===0||b[2]===2&&hasRange;if(!current||Number.isFinite(start)&&start>0&&start>now||Number.isFinite(end)&&end>0&&end<=now||seen.has(id))return false;seen.add(id);return true;});}
+let MAXACTIVE=currentMaxBossRows().map(b=>JSON.stringify(b)).sort().join('|');
+function syncMaxDateRanges(){const active=currentMaxBossRows().map(b=>JSON.stringify(b)).sort().join('|');if(active===MAXACTIVE)return;MAXACTIVE=active;MBL=null;MBK=[];MXC=null;MXK=[];MCACHE.clear();fillMaxBosses();runMax();autoReset();runAuto();}
 let MBL=null,MBK=[];
-function maxBosses(){const rows=currentMaxBossRows(),active=rows.map(b=>JSON.stringify(b)).sort().join('|');if(MBK[0]===MB&&MBK[1]===GM&&MBK[2]===RM&&MBK[3]===MX&&MBK[4]===ML&&MBK[5]===active)return MBL;MBK=[MB,GM,RM,MX,ML,active];const seen=new Set(),bosses=[];
+function maxBosses(){const rows=currentMaxBossRows(),active=rows.map(b=>JSON.stringify(b)).sort().join('|');if(MBK[0]===MB&&MBK[1]===GM&&MBK[2]===RM&&MBK[3]===MX&&MBK[4]===active)return MBL;MBK=[MB,GM,RM,MX,active];const seen=new Set(),bosses=[];
 rows.forEach(b=>{if(maxStars(b[1])<3)return;const boss=maxBoss(b[0],b[1],b[3],b[4],b[5],b[6]);if(boss&&!seen.has(boss.key)){seen.add(boss.key);bosses.push(boss);}});
 MBL=[MAX_ALL,...bosses.sort((a,b)=>maxStars(b.stars)-maxStars(a.stars)||a.label.localeCompare(b.label))];return MBL;}
 // every 5★ and 6★ Max boss so far, plus legendary Dynamax Pokémon Pokebattler hasn't listed yet (tier defaults)
@@ -569,7 +563,7 @@ o.innerHTML='<div class="tw"><table><thead><tr><th>#</th><th>Pokémon</th><th>Mo
 return '<tr class="grp'+(role?' cut':'')+'"><td colspan="4">'+t+'</td></tr>'+rows.map(r=>maxRowHtml(r)).join('')
 +(more&&!open?maxRowHtml(all[MAX_SHORT],true):'')
 +(more?'<tr class="xp"><td colspan="4"><button type="button" class="arw" data-g="'+role+'" aria-expanded="'+open+'" aria-label="'+(open?'Show less':'Show more')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></td></tr>':'');}).join('')+'</tbody></table></div>';}
-function setMaxSrc(){$('msrc').textContent=srcLine('Current bosses: Snack Nap',MLT,MLF)+'\n'+srcLine('Historical bosses & stats: Pokebattler',MBT,MBF)+'\n'+srcLine('Max Pokémon & moves: game master (alexelgt)',RMT,RMF)+'\n'+srcLine('Stats: PvPoke',GMT,GMF);}
+function setMaxSrc(){$('msrc').textContent=srcLine('Current and historical bosses & stats: Pokebattler',MBT,MBF)+'\n'+srcLine('Max Pokémon & moves: game master (alexelgt)',RMT,RMF)+'\n'+srcLine('Stats: PvPoke',GMT,GMF);}
 $('mb').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;MSEL=b.dataset.n;ls.set('rf-max',MSEL);MOPEN=null;$('mb').querySelectorAll('[data-n]').forEach(x=>x.setAttribute('aria-pressed',x===b));runMax();});
 $('mout').addEventListener('click',e=>{const g=e.target.closest('[data-g]');if(g){const role=+g.dataset.g;if(MEXP.has(role))MEXP.delete(role);else MEXP.add(role);drawMax();return;}const tr=e.target.closest('tr.row');if(!tr)return;MOPEN=MOPEN===tr.dataset.r?null:tr.dataset.r;drawMax();});
 document.querySelector('.tabs').addEventListener('click',()=>{if(MDIRTY)runMax();});
@@ -714,7 +708,7 @@ const name=$('asp').value,maxOnly=x&&autoGmaxSelection(x,name),fam=x?autoFamLink
 if(x){ls.set('rf-auto',{n:maxOnly?'G-Max '+x[1]:x[1],sh:$('ash').checked});const ts=x[5].split('/');AQ=maxOnly?[]:AQ.filter(t=>ts.includes(t));
 // a raid calculation for a type this Pokémon doesn't have is stopped, so its own types start right away
 if(AJOB&&(maxOnly||!ts.includes(AJOB.t))){AJOB.cancel=true;AJOB=null;}}drawAuto();}
-function setAutoSrc(){$('asrc').textContent=srcLine('Stats: PvPoke',GMT,GMF)+'\n'+rocketSrc()+'\n'+raidSrc('Raid bosses')+'\n'+srcLine('Moves: game master (alexelgt)',RMT,RMF)+'\n'+srcLine('Max bosses: Snack Nap',MLT,MLF);}
+function setAutoSrc(){$('asrc').textContent=srcLine('Stats: PvPoke',GMT,GMF)+'\n'+rocketSrc()+'\n'+raidSrc('Raid bosses')+'\n'+srcLine('Moves: game master (alexelgt)',RMT,RMF)+'\n'+srcLine('Max bosses: Pokebattler',MBT,MBF);}
 // Pokémon picker, same behaviour as the IV tab
 const aWords=n=>n.toLowerCase().split(/[\s()\-.'’:]+/).filter(Boolean),aList=()=>GM.p.filter(x=>!(x[7]&8));
 function aMatch(q){const ws=aWords(q);if(!ws.length)return [];const L=aList().map(x=>({x,n:x[1]}));
@@ -758,8 +752,8 @@ function init(){$('tl').value=$('atl').value=S.tl;fillGrunts();setSrc();shareGM(
 function shareGM(){dispatchEvent(new CustomEvent('gamemaster',{detail:{d:GM.d,date:GMT,fallback:GMF}}));}
 // cached live data from earlier visits (drop caches from older versions)
 try{['rf-gm','rf-gm2','rf-gm3','rf-gm4','rf-gm5','rf-rk','rf-rm','rf-rm2','rf-rm3','rf-overall','rf-overall2','rf-overall3','rf-overall4','rf-overall5','rf-overall6','rf-overall7','rf-overall8','rf-overall9','gm7'].forEach(k=>localStorage.removeItem(k));}catch(e){}
-(()=>{const g=ls.get('rf-gm6'),r=ls.get('rf-rk3'),d=ls.get('rf-rd'),m=ls.get('rf-rm4'),x=ls.get('rf-max');try{localStorage.removeItem('rf-mb4');}catch(e){}if(g&&g.d&&g.d.p&&g.d.c){GM=g.d;GMT=g.c;GMF=false;}if(r&&r.d&&r.d.g&&r.d.g.length){RK=r.d;RKT=r.c;RKF=false;RKE=!(Date.now()-r.t<=108e5);}
-if(d&&d.s==='LeekDuck'&&d.e&&d.d&&d.d.b&&d.d.b.length){RD=d.d;RDT=d.c;RDE=!(Date.now()-d.t<=108e5);}if(m&&m.d&&Object.keys(m.d).length&&m.x&&m.x.d){RM=m.d;MX=m.x;RMT=m.c;RMF=false;}if(x&&x.d&&Array.isArray(x.d.current)&&x.d.current.length>=8){ML=x.d;MLT=x.c;MLF=!(Date.now()-x.t<=6e5);}})();
+(()=>{const g=ls.get('rf-gm6'),r=ls.get('rf-rk3'),d=ls.get('rf-rd'),m=ls.get('rf-rm4');try{localStorage.removeItem('rf-mb4');}catch(e){}if(g&&g.d&&g.d.p&&g.d.c){GM=g.d;GMT=g.c;GMF=false;}if(r&&r.d&&r.d.g&&r.d.g.length){RK=r.d;RKT=r.c;RKF=false;RKE=!(Date.now()-r.t<=108e5);}
+if(d&&d.s==='LeekDuck'&&d.e&&d.d&&d.d.b&&d.d.b.length){RD=d.d;RDT=d.c;RDE=!(Date.now()-d.t<=108e5);}if(m&&m.d&&Object.keys(m.d).length&&m.x&&m.x.d){RM=m.d;MX=m.x;RMT=m.c;RMF=false;}})();
 init();
 
 function selectRaidEvents(events,now){const all=[];
@@ -796,18 +790,7 @@ if(changed)RK=d;RKT=c;RKF=false;RKE=false;ls.set('rf-rk3',{d,c,t:now});setSrc();
 if(changed){fillGrunts();run();autoReset();runAuto();}}
 catch(e){console.warn('Rocket refresh failed; retaining previous lineups',e);RKE=true;setSrc();setAutoSrc();}finally{ROCKET_REFRESHING=false;}}
 refreshRocket();
-async function fetchMax(now){const res=await fetch('https://raw.githubusercontent.com/janv93/pokemon-go-ranker/main/data/max.json',{cache:'no-cache',signal:AbortSignal.timeout(15000)});
-if(!res.ok)throw new Error('Max Battle feed HTTP '+res.status);const d=await res.json(),age=Date.parse(d.updatedAt),validBoss=b=>b&&typeof b.name==='string'&&b.name.trim()&&typeof b.gigantamax==='boolean'&&/^[1-6]$/.test(b.tier);
-if(!Number.isFinite(age)||age>now+3e5||!Array.isArray(d.current)||d.current.length<8||d.current.length>150||!d.current.every(validBoss))throw new Error('Max Battle feed invalid');
-return {d,c:d.updatedAt};}
-let MAX_REFRESHING=false;
-let MAXACTIVE='';
-function syncMaxRoster(){const active=currentMaxBossRows().map(b=>JSON.stringify(b)).sort().join('|');if(active===MAXACTIVE)return;MAXACTIVE=active;MBL=null;MBK=[];MXC=null;MXK=[];MCACHE.clear();fillMaxBosses();runMax();autoReset();runAuto();}
-async function refreshMax(){if(MAX_REFRESHING)return;const now=Date.now(),cached=ls.get('rf-max')||{};MAX_REFRESHING=true;
-try{const freshCache=now-(cached.t||0)<=6e5&&cached.d&&Array.isArray(cached.d.current)&&cached.d.current.length>=8,{d,c}=freshCache?cached:await fetchMax(now),changed=JSON.stringify(d)!==JSON.stringify(ML);if(changed)ML=d;MLT=c;MLF=false;if(!freshCache)ls.set('rf-max',{d,c,t:now});setMaxSrc();setAutoSrc();syncMaxRoster();}
-catch(e){console.warn('Max Battle refresh failed; retaining previous Max roster',e);MLF=true;setMaxSrc();setAutoSrc();try{syncMaxRoster();}catch(rosterError){console.warn('Cached Max Battle roster is invalid',rosterError);}}finally{MAX_REFRESHING=false;}}
-refreshMax();
-function refreshLineups(){refreshRaids();refreshRocket();refreshMax();}
+function refreshLineups(){refreshRaids();refreshRocket();syncMaxDateRanges();}
 setInterval(()=>{if(!document.hidden)refreshLineups();},6e4);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshLineups();});
 addEventListener('pageshow',refreshLineups);addEventListener('online',refreshLineups);

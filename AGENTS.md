@@ -7,20 +7,20 @@ Notes for coding agents working on this repo. The README describes the app for u
 - `app.html`: the source: HTML, CSS and all app JS except the IV tab. **Edit this.**
 - `iv.js`: the IV tab. `build.js` inlines it into the page.
 - `build.js`: injects the fallback data into `app.html` and writes `index.html` (GitHub Pages) and `artifact.html` (page content only). Never edit those two by hand.
-  Usage: `node build.js <gamemaster.min.json> <rocket.json> <GAME_MASTER.json> <pokebattler-raids.json> [gamemasterDate] [raidMovesDate] [maxBossesDate] [max.json]`
+  Usage: `node build.js <gamemaster.min.json> <rocket.json> <GAME_MASTER.json> <pokebattler-raids.json> [gamemasterDate] [raidMovesDate] [maxBossesDate]`
 - `sw.js`, `manifest.webmanifest`: PWA. The service worker is network-first.
 
 No dependencies, no bundler, no CI. Plain JS in compact one-line style; follow it.
 
 ## Data
 
-The live data is refreshed in the browser at most every 3 h, except raid bosses, Max Battle rosters and Rocket lineups (every 10 min while visible and on resume). Sources are PvPoke (stats, moves), LeekDuck (Rocket lineups and raid bosses), Snack Nap (current Power Spot roster), the alexelgt game master (raid moves, Max data) and Pokebattler (historical Max boss stats). It's cached in `localStorage`. Raid and Rocket data retain the last available lineups with an outdated warning on refresh failure. Max rosters retain the cached feed with a stale warning; without a cached roster, the current list fails closed instead of trusting Pokebattler's status flags. Other sources fall back to embedded build data.
+The live data is refreshed in the browser at most every 3 h, except raid bosses and Rocket lineups (every 10 min while visible and on resume). Sources are PvPoke (stats, moves), LeekDuck (Rocket lineups and raid bosses), the alexelgt game master (raid moves, Max data) and Pokebattler (current and historical Max bosses). It's cached in `localStorage`. Raid and Rocket data retain the last available lineups with an outdated warning on refresh failure. Max boss status and date ranges are embedded from Pokebattler; expired and upcoming ranges are excluded from the current list. Other sources fall back to embedded build data.
 
-`scripts/scrape_raids.py`, `scripts/scrape_rocket.py` and `scripts/scrape_max.py` publish `data/raids.json`, `data/rocket.json` and `data/max.json` via the scheduled/manual `.github/workflows/scrape-data.yml`. Max data contains only Snack Nap's current roster. Feeds are written only when their data changes; timestamps indicate the last change, not the last scrape. Never republish old data with a fresh timestamp after a scrape failure.
+`scripts/scrape_raids.py` and `scripts/scrape_rocket.py` publish `data/raids.json` and `data/rocket.json` via the scheduled/manual `.github/workflows/scrape-data.yml`. Feeds are written only when their data changes; timestamps indicate the last change, not the last scrape. Never republish old data with a fresh timestamp after a scrape failure.
 
 The code between `//<transform>`, `//<calc>` and `//<raid>` markers is also run by `build.js` in Node (compacting the data and precomputing the all-time raid ranking). Keep those sections free of DOM access.
 
-To rebuild without downloading data, reuse what the current `index.html` embeds: the values of `GM`, `RK`, `RM`, `MX`, `MB`, `ML` and their dates, plus `RO` recomputed with `overallSaved()`. Then do the same replacements as `build.js`.
+To rebuild without downloading data, reuse what the current `index.html` embeds: the values of `GM`, `RK`, `RM`, `MX`, `MB` and their dates, plus `RO` recomputed with `overallSaved()`. Then do the same replacements as `build.js`.
 
 ## Tabs
 
