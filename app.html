@@ -227,7 +227,9 @@ let RM=/*RM*/null/*/RM*/;
 let RO=/*RO*/null/*/RO*/;
 let MX=/*MX*/null/*/MX*/;
 let MB=/*MB*/null/*/MB*/;
+let ML=/*ML*/null/*/ML*/;
 let GMT=/*GMT*/''/*/GMT*/,RKT=/*RKT*/''/*/RKT*/,RMT=/*RMT*/''/*/RMT*/,MBT=/*MBT*/''/*/MBT*/,GMF=true,RKF=true,RKE=false,RMF=true,MBF=true;
+let MLT=ML&&ML.updatedAt||'',MLF=true;
 let RDT='',RDE=true;
 
 const $=id=>document.getElementById(id);
@@ -477,9 +479,9 @@ const MAX_WORDS={goldrush:'Gold Rush',voltcrash:'Volt Crash',chistrike:'Chi Stri
 function maxMoveName(vfx){const p=String(vfx).split('_'),w=p.slice(1).map(x=>MAX_WORDS[x]||x[0].toUpperCase()+x.slice(1)).join(' ');
 if(p[0]==='gmax')return 'G-Max '+w;if(/^(behemoth|dynamax)/.test(p[1]||''))return w;return 'Max '+w;}
 const maxStars=st=>parseFloat(String(st).replace('_','.'));
-// who can join: Dynamax (game master), Gigantamax that have been out (Pokebattler), Zacian, Zamazenta and Eternatus with their own Max Move
+// who can join: Dynamax (game master), Gigantamax that have been out, Zacian, Zamazenta and Eternatus with their own Max Move
 let MXC=null,MXK=[];
-function maxPool(){if(MXK[0]===GM&&MXK[1]===MX&&MXK[2]===MB)return MXC;MXK=[GM,MX,MB];
+function maxPool(){if(MXK[0]===GM&&MXK[1]===MX&&MXK[2]===MB&&MXK[3]===ML)return MXC;MXK=[GM,MX,MB,ML];
 const byId=new Map(GM.p.map(x=>[x[0],x])),formId=f=>f.toLowerCase().replace(/_normal$/,'').replace(/_alola$/,'_alolan');
 const find=(sp,form)=>{const x=form&&byId.get(formId(form))||byId.get(sp.toLowerCase());return x&&!(x[7]&8)?x:null;};
 const list=[],seen=new Set(),add=(x,kind,mv)=>{const k=x[0]+kind;if(seen.has(k))return;seen.add(k);list.push({x,kind,mv,types:x[5].split('/')});};
@@ -491,7 +493,7 @@ entries.forEach(e=>{if(e.exact||!exactSp.has(e.sp))add(e.x,'d');});
 const par=new Map(GM.d.map(e=>[e[0],e[6]])),parents=new Set(list.map(c=>par.get(c.x[1])).filter(Boolean));
 const pre=[];for(let i=list.length-1;i>=0;i--)if(parents.has(list[i].x[1]))pre.push(...list.splice(i,1));
 const pb=id=>id.toLowerCase().replace(/_form$/,'').replace(/_gigantamax$/,''),out=new Set();
-MB.b.forEach(b=>{if(/^6/.test(b[1])&&/_GIGANTAMAX$/.test(b[0])&&(b[2]<2||b[7]))out.add(pb(b[0]));});MB.dm.forEach(id=>{if(/_GIGANTAMAX$/.test(id))out.add(pb(id));});
+MB.b.forEach(b=>{if(/^6/.test(b[1])&&/_GIGANTAMAX$/.test(b[0])&&(b[2]<2||b[7]))out.add(pb(b[0]));});currentMaxBossRows().forEach(b=>{if(/^6/.test(b[1])&&/_GIGANTAMAX$/.test(b[0]))out.add(pb(b[0]));});MB.dm.forEach(id=>{if(/_GIGANTAMAX$/.test(id))out.add(pb(id));});
 MX.g.forEach(([sp,form,type,vfx])=>{const x=find(sp,form);if(x&&(out.has(x[0])||out.has(sp.toLowerCase())||form&&out.has(formId(form))))add(x,'g',[type,GMAX_POWER,maxMoveName(vfx)]);});
 MX.s.forEach(([sp,form,type,vfx])=>{const x=find(sp,form);if(x)add(x,'s',[type,/dynamax_cannon/.test(vfx)?GMAX_POWER:MAX_POWER,maxMoveName(vfx)]);});
 MXC={list,byId,pre};return MXC;}
@@ -500,9 +502,16 @@ while(s){const x=byId.get(s);if(x)return x;const i=s.lastIndexOf('_');if(i<0)ret
 function maxBoss(id,stars,hp,bossCpm,M,d){const x=resolveMaxBoss(id);if(!x)return;const g=/_GIGANTAMAX$/.test(id);
 const moves=(GM.c[x[0]]||[]).filter(k=>k[0]!=='*').map(raidMove).filter(c=>c&&c[3]<0);if(!moves.length)return;
 return {key:x[0]+(g?'_g':''),label:(g?'G-Max ':'')+x[1],stars,x,types:x[5].split('/'),hp,M,d,atk:(x[2]+15)*bossCpm,def:(x[3]+15)*bossCpm,moves};}
+const MAX_UNKNOWN=new Set();
+function currentMaxBossRows(now=Date.now()){const rows=[],seen=new Set(),names=new Map(GM.p.map(x=>[x[1].toLowerCase(),x]));
+(ML&&ML.events||[]).forEach(e=>{const start=Date.parse(e.start),end=Date.parse(e.end);if(!Number.isFinite(start)||!Number.isFinite(end)||start>now||end<=now)return;
+e.b.forEach(v=>{const regional=v.name.replace(/^(Alolan|Galarian|Hisuian|Paldean)\s+(.+)$/i,'$2 ($1)'),x=names.get(v.name.toLowerCase())||names.get(regional.toLowerCase());if(!x){if(!MAX_UNKNOWN.has(v.name)){console.warn('Unknown LeekDuck Max Battle Pokémon: '+v.name);MAX_UNKNOWN.add(v.name);}return;}MAX_UNKNOWN.delete(v.name);const id=x[0].toUpperCase()+(v.gigantamax?'_GIGANTAMAX':'');if(seen.has(id))return;seen.add(id);
+const old=MB.b.find(b=>b[0]===id),tier=old?old[1]:v.tier,defaults=MB.t[tier]||MB.t['5']||[15000,0.75];
+rows.push(old?[old[0],tier,0,old[3],old[4],old[5],old[6],old[7]]:[id,tier,0,defaults[0],defaults[1],1,0,0]);});});
+return rows;}
 let MBL=null,MBK=[];
-function maxBosses(){if(MBK[0]===MB&&MBK[1]===GM&&MBK[2]===RM&&MBK[3]===MX)return MBL;MBK=[MB,GM,RM,MX];const seen=new Set(),bosses=[];
-MB.b.forEach(b=>{if(b[2]||maxStars(b[1])<3)return;const boss=maxBoss(b[0],b[1],b[3],b[4],b[5],b[6]);if(boss&&!seen.has(boss.key)){seen.add(boss.key);bosses.push(boss);}});
+function maxBosses(){const rows=currentMaxBossRows(),active=rows.map(b=>JSON.stringify(b)).sort().join('|');if(MBK[0]===MB&&MBK[1]===GM&&MBK[2]===RM&&MBK[3]===MX&&MBK[4]===ML&&MBK[5]===active)return MBL;MBK=[MB,GM,RM,MX,ML,active];const seen=new Set(),bosses=[];
+rows.forEach(b=>{if(maxStars(b[1])<3)return;const boss=maxBoss(b[0],b[1],b[3],b[4],b[5],b[6]);if(boss&&!seen.has(boss.key)){seen.add(boss.key);bosses.push(boss);}});
 MBL=[MAX_ALL,...bosses.sort((a,b)=>maxStars(b.stars)-maxStars(a.stars)||a.label.localeCompare(b.label))];return MBL;}
 // every 5★ and 6★ Max boss so far, plus legendary Dynamax Pokémon Pokebattler hasn't listed yet (tier defaults)
 function allTimeMaxBosses(){const seen=new Set(),bosses=[],big=MB.b.filter(b=>maxStars(b[1])>=5&&(b[2]<2||b[7])).sort((a,b)=>b[7]-a[7]||a[2]-b[2]);
@@ -560,7 +569,7 @@ o.innerHTML='<div class="tw"><table><thead><tr><th>#</th><th>Pokémon</th><th>Mo
 return '<tr class="grp'+(role?' cut':'')+'"><td colspan="4">'+t+'</td></tr>'+rows.map(r=>maxRowHtml(r)).join('')
 +(more&&!open?maxRowHtml(all[MAX_SHORT],true):'')
 +(more?'<tr class="xp"><td colspan="4"><button type="button" class="arw" data-g="'+role+'" aria-expanded="'+open+'" aria-label="'+(open?'Show less':'Show more')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></td></tr>':'');}).join('')+'</tbody></table></div>';}
-function setMaxSrc(){$('msrc').textContent=srcLine('Bosses: Pokebattler',MBT,MBF)+'\n'+srcLine('Max Pokémon & moves: game master (alexelgt)',RMT,RMF)+'\n'+srcLine('Stats: PvPoke',GMT,GMF);}
+function setMaxSrc(){$('msrc').textContent=srcLine('Current bosses: LeekDuck',MLT,MLF)+'\n'+srcLine('Historical bosses & stats: Pokebattler',MBT,MBF)+'\n'+srcLine('Max Pokémon & moves: game master (alexelgt)',RMT,RMF)+'\n'+srcLine('Stats: PvPoke',GMT,GMF);}
 $('mb').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;MSEL=b.dataset.n;ls.set('rf-max',MSEL);MOPEN=null;$('mb').querySelectorAll('[data-n]').forEach(x=>x.setAttribute('aria-pressed',x===b));runMax();});
 $('mout').addEventListener('click',e=>{const g=e.target.closest('[data-g]');if(g){const role=+g.dataset.g;if(MEXP.has(role))MEXP.delete(role);else MEXP.add(role);drawMax();return;}const tr=e.target.closest('tr.row');if(!tr)return;MOPEN=MOPEN===tr.dataset.r?null:tr.dataset.r;drawMax();});
 document.querySelector('.tabs').addEventListener('click',()=>{if(MDIRTY)runMax();});
@@ -705,7 +714,7 @@ const name=$('asp').value,maxOnly=x&&autoGmaxSelection(x,name),fam=x?autoFamLink
 if(x){ls.set('rf-auto',{n:maxOnly?'G-Max '+x[1]:x[1],sh:$('ash').checked});const ts=x[5].split('/');AQ=maxOnly?[]:AQ.filter(t=>ts.includes(t));
 // a raid calculation for a type this Pokémon doesn't have is stopped, so its own types start right away
 if(AJOB&&(maxOnly||!ts.includes(AJOB.t))){AJOB.cancel=true;AJOB=null;}}drawAuto();}
-function setAutoSrc(){$('asrc').textContent=srcLine('Stats: PvPoke',GMT,GMF)+'\n'+rocketSrc()+'\n'+raidSrc('Raid bosses')+'\n'+srcLine('Moves: game master (alexelgt)',RMT,RMF)+'\n'+srcLine('Max bosses: Pokebattler',MBT,MBF);}
+function setAutoSrc(){$('asrc').textContent=srcLine('Stats: PvPoke',GMT,GMF)+'\n'+rocketSrc()+'\n'+raidSrc('Raid bosses')+'\n'+srcLine('Moves: game master (alexelgt)',RMT,RMF)+'\n'+srcLine('Max bosses: LeekDuck',MLT,MLF);}
 // Pokémon picker, same behaviour as the IV tab
 const aWords=n=>n.toLowerCase().split(/[\s()\-.'’:]+/).filter(Boolean),aList=()=>GM.p.filter(x=>!(x[7]&8));
 function aMatch(q){const ws=aWords(q);if(!ws.length)return [];const L=aList().map(x=>({x,n:x[1]}));
@@ -749,8 +758,8 @@ function init(){$('tl').value=$('atl').value=S.tl;fillGrunts();setSrc();shareGM(
 function shareGM(){dispatchEvent(new CustomEvent('gamemaster',{detail:{d:GM.d,date:GMT,fallback:GMF}}));}
 // cached live data from earlier visits (drop caches from older versions)
 try{['rf-gm','rf-gm2','rf-gm3','rf-gm4','rf-gm5','rf-rk','rf-rm','rf-rm2','rf-rm3','rf-overall','rf-overall2','rf-overall3','rf-overall4','rf-overall5','rf-overall6','rf-overall7','rf-overall8','rf-overall9','gm7'].forEach(k=>localStorage.removeItem(k));}catch(e){}
-(()=>{const g=ls.get('rf-gm6'),r=ls.get('rf-rk3'),d=ls.get('rf-rd'),m=ls.get('rf-rm4'),x=ls.get('rf-mb4');if(g&&g.d&&g.d.p&&g.d.c){GM=g.d;GMT=g.c;GMF=false;}if(r&&r.d&&r.d.g&&r.d.g.length){RK=r.d;RKT=r.c;RKF=false;RKE=!(Date.now()-r.t<=108e5);}
-if(d&&d.s==='LeekDuck'&&d.e&&d.d&&d.d.b&&d.d.b.length){RD=d.d;RDT=d.c;RDE=!(Date.now()-d.t<=108e5);}if(m&&m.d&&Object.keys(m.d).length&&m.x&&m.x.d){RM=m.d;MX=m.x;RMT=m.c;RMF=false;}if(x&&x.d&&x.d.b&&x.d.b.length){MB=x.d;MBT=x.c;MBF=false;}})();
+(()=>{const g=ls.get('rf-gm6'),r=ls.get('rf-rk3'),d=ls.get('rf-rd'),m=ls.get('rf-rm4'),x=ls.get('rf-max');try{localStorage.removeItem('rf-mb4');}catch(e){}if(g&&g.d&&g.d.p&&g.d.c){GM=g.d;GMT=g.c;GMF=false;}if(r&&r.d&&r.d.g&&r.d.g.length){RK=r.d;RKT=r.c;RKF=false;RKE=!(Date.now()-r.t<=108e5);}
+if(d&&d.s==='LeekDuck'&&d.e&&d.d&&d.d.b&&d.d.b.length){RD=d.d;RDT=d.c;RDE=!(Date.now()-d.t<=108e5);}if(m&&m.d&&Object.keys(m.d).length&&m.x&&m.x.d){RM=m.d;MX=m.x;RMT=m.c;RMF=false;}if(x&&x.d&&Array.isArray(x.d.events)){ML=x.d;MLT=x.c;MLF=!(Date.now()-x.t<=6e5);}})();
 init();
 
 function selectRaidEvents(events,now){const all=[];
@@ -787,17 +796,27 @@ if(changed)RK=d;RKT=c;RKF=false;RKE=false;ls.set('rf-rk3',{d,c,t:now});setSrc();
 if(changed){fillGrunts();run();autoReset();runAuto();}}
 catch(e){console.warn('Rocket refresh failed; retaining previous lineups',e);RKE=true;setSrc();setAutoSrc();}finally{ROCKET_REFRESHING=false;}}
 refreshRocket();
-function refreshLineups(){refreshRaids();refreshRocket();}
+async function fetchMax(now){const res=await fetch('https://raw.githubusercontent.com/janv93/pokemon-go-ranker/main/data/max.json',{cache:'no-cache',signal:AbortSignal.timeout(15000)});
+if(!res.ok)throw new Error('Max Battle feed HTTP '+res.status);const d=await res.json(),age=Date.parse(d.updatedAt);
+if(!Array.isArray(d.events)||!Number.isFinite(age)||age>now+3e5||!d.events.length||!d.events.every(e=>typeof e.start==='string'&&Number.isFinite(Date.parse(e.start))&&typeof e.end==='string'&&Number.isFinite(Date.parse(e.end))&&Date.parse(e.start)<Date.parse(e.end)&&Array.isArray(e.b)&&e.b.length&&e.b.every(b=>b&&typeof b.name==='string'&&b.name.trim()&&typeof b.gigantamax==='boolean'&&/^[1-6]$/.test(b.tier))))throw new Error('Max Battle feed invalid');
+return {d,c:d.updatedAt};}
+let MAX_REFRESHING=false;
+let MAXACTIVE='';
+function syncMaxSchedule(now){const active=currentMaxBossRows(now).map(b=>JSON.stringify(b)).sort().join('|');if(active===MAXACTIVE)return;MAXACTIVE=active;MBL=null;MBK=[];MXC=null;MXK=[];MCACHE.clear();fillMaxBosses();runMax();autoReset();runAuto();}
+async function refreshMax(){if(MAX_REFRESHING)return;const now=Date.now(),cached=ls.get('rf-max')||{};MAX_REFRESHING=true;
+try{const {d,c}=now-(cached.t||0)<=6e5&&cached.d&&cached.d.events?cached:await fetchMax(now),changed=JSON.stringify(d)!==JSON.stringify(ML);if(changed)ML=d;MLT=c;MLF=false;if(!(now-(cached.t||0)<=6e5&&cached.d&&cached.d.events))ls.set('rf-max',{d,c,t:now});setMaxSrc();setAutoSrc();syncMaxSchedule(now);}
+catch(e){console.warn('Max Battle refresh failed; retaining previous LeekDuck schedule',e);MLF=true;setMaxSrc();setAutoSrc();try{syncMaxSchedule(now);}catch(scheduleError){console.warn('Cached Max Battle schedule is invalid',scheduleError);}}finally{MAX_REFRESHING=false;}}
+refreshMax();
+function refreshLineups(){refreshRaids();refreshRocket();refreshMax();}
 setInterval(()=>{if(!document.hidden)refreshLineups();},6e4);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshLineups();});
 addEventListener('pageshow',refreshLineups);addEventListener('online',refreshLineups);
 // refresh live data (at most every 3 h)
-(async()=>{const now=Date.now(),g=ls.get('rf-gm6')||{},raidMoves=ls.get('rf-rm4')||{},maxBattles=ls.get('rf-mb4')||{};let ch=false;
+(async()=>{const now=Date.now(),g=ls.get('rf-gm6')||{},raidMoves=ls.get('rf-rm4')||{};let ch=false;
 if(now-(g.t||0)>108e5){try{const res=await fetch('https://raw.githubusercontent.com/pvpoke/pvpoke/master/src/data/gamemaster.min.json',{cache:'no-cache'});if(res.ok){const d=compactGM(await res.json());if(d.p.length>500){let c=new Date().toISOString();try{const a=await fetch('https://api.github.com/repos/pvpoke/pvpoke/commits?path=src/data/gamemaster.min.json&per_page=1');if(a.ok){const j=await a.json();c=j[0].commit.committer.date;}}catch(e){}GM=d;GMT=c;GMF=false;IDX=null;ls.set('rf-gm6',{d,c,t:now});shareGM();ch=true;}}}catch(e){}}
 if(now-(raidMoves.t||0)>108e5){try{const ts=await fetch('https://raw.githubusercontent.com/alexelgt/game_masters/master/timestamp.json',{cache:'no-cache'});if(ts.ok){const u=(await ts.json()).uploadTime;
 if(u&&u===raidMoves.u)ls.set('rf-rm4',Object.assign({},raidMoves,{t:now}));
 else{const res=await fetch('https://raw.githubusercontent.com/alexelgt/game_masters/master/GAME_MASTER.json',{cache:'no-cache'});if(res.ok){const raw=await res.json(),d=compactRaidMoves(raw),x=compactMaxMoves(raw);if(Object.keys(d).length>200&&x.d.length){const c=new Date(+u||now).toISOString();RM=d;MX=x;RMT=c;RMF=false;ls.set('rf-rm4',{d,x,c,t:now,u});ch=true;}}}}}catch(e){}}
-if(now-(maxBattles.t||0)>108e5){try{const res=await fetch('https://fight.pokebattler.com/raids',{cache:'no-cache'});if(res.ok){const d=compactMax(await res.json());if(d.b.length){const c=new Date().toISOString();MB=d;MBT=c;MBF=false;ls.set('rf-mb4',{d,c,t:now});ch=true;}}}catch(e){}}
 if(ch){fillGrunts();setSrc();run();RCACHE.clear();fillBosses();setRaidSrc();runRaid();MCACHE.clear();fillMaxBosses();setMaxSrc();runMax();autoReset();setAutoSrc();runAuto();}})();
 try{if('serviceWorker' in navigator&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}
 })();

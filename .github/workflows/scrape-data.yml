@@ -35,12 +35,17 @@ jobs:
         id: rocket
         continue-on-error: true
         run: python scripts/scrape_rocket.py
+      - name: Scrape Max Battle bosses
+        id: max
+        continue-on-error: true
+        run: python scripts/scrape_max.py
       - name: Publish feed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if [ "${{ steps.raids.outcome }}" = success ]; then git add data/raids.json; fi
           if [ "${{ steps.rocket.outcome }}" = success ]; then git add data/rocket.json; fi
+          if [ "${{ steps.max.outcome }}" = success ]; then git add data/max.json; fi
           if git diff --cached --quiet; then
             exit 0
           fi
@@ -48,5 +53,5 @@ jobs:
           git pull --rebase origin main
           git push origin HEAD:main
       - name: Report scrape failures
-        if: steps.raids.outcome == 'failure' || steps.rocket.outcome == 'failure'
+        if: steps.raids.outcome == 'failure' || steps.rocket.outcome == 'failure' || steps.max.outcome == 'failure'
         run: exit 1
