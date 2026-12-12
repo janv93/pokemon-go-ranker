@@ -34,6 +34,289 @@
       ]
     }
   ],
+  "current": [
+    {
+      "name": "Sizzlipede",
+      "gigantamax": false,
+      "tier": "1"
+    },
+    {
+      "name": "Trubbish",
+      "gigantamax": false,
+      "tier": "1"
+    },
+    {
+      "name": "Scorbunny",
+      "gigantamax": false,
+      "tier": "1"
+    },
+    {
+      "name": "Wooloo",
+      "gigantamax": false,
+      "tier": "1"
+    },
+    {
+      "name": "Skwovet",
+      "gigantamax": false,
+      "tier": "1"
+    },
+    {
+      "name": "Sobble",
+      "gigantamax": false,
+      "tier": "1"
+    },
+    {
+      "name": "Grookey",
+      "gigantamax": false,
+      "tier": "1"
+    },
+    {
+      "name": "Bounsweet",
+      "gigantamax": false,
+      "tier": "1"
+    },
+    {
+      "name": "Inkay",
+      "gigantamax": false,
+      "tier": "1"
+    },
+    {
+      "name": "Drilbur",
+      "gigantamax": false,
+      "tier": "1"
+    },
+    {
+      "name": "Rookidee",
+      "gigantamax": false,
+      "tier": "1"
+    },
+    {
+      "name": "Spheal",
+      "gigantamax": false,
+      "tier": "1"
+    },
+    {
+      "name": "Rhyhorn",
+      "gigantamax": false,
+      "tier": "1"
+    },
+    {
+      "name": "Magikarp",
+      "gigantamax": false,
+      "tier": "1"
+    },
+    {
+      "name": "Hoothoot",
+      "gigantamax": false,
+      "tier": "1"
+    },
+    {
+      "name": "Combee",
+      "gigantamax": false,
+      "tier": "1"
+    },
+    {
+      "name": "Cottonee",
+      "gigantamax": false,
+      "tier": "1"
+    },
+    {
+      "name": "Trapinch",
+      "gigantamax": false,
+      "tier": "1"
+    },
+    {
+      "name": "Pikachu",
+      "gigantamax": false,
+      "tier": "1"
+    },
+    {
+      "name": "Growlithe",
+      "gigantamax": false,
+      "tier": "1"
+    },
+    {
+      "name": "Roggenrola",
+      "gigantamax": false,
+      "tier": "1"
+    },
+    {
+      "name": "Woobat",
+      "gigantamax": false,
+      "tier": "1"
+    },
+    {
+      "name": "Pidove",
+      "gigantamax": false,
+      "tier": "1"
+    },
+    {
+      "name": "Ralts",
+      "gigantamax": false,
+      "tier": "1"
+    },
+    {
+      "name": "Krabby",
+      "gigantamax": false,
+      "tier": "1"
+    },
+    {
+      "name": "Kabuto",
+      "gigantamax": false,
+      "tier": "1"
+    },
+    {
+      "name": "Omanyte",
+      "gigantamax": false,
+      "tier": "1"
+    },
+    {
+      "name": "Abra",
+      "gigantamax": false,
+      "tier": "1"
+    },
+    {
+      "name": "Hatenna",
+      "gigantamax": false,
+      "tier": "1"
+    },
+    {
+      "name": "Caterpie",
+      "gigantamax": false,
+      "tier": "1"
+    },
+    {
+      "name": "Squirtle",
+      "gigantamax": false,
+      "tier": "1"
+    },
+    {
+      "name": "Gastly",
+      "gigantamax": false,
+      "tier": "1"
+    },
+    {
+      "name": "Charmander",
+      "gigantamax": false,
+      "tier": "1"
+    },
+    {
+      "name": "Bulbasaur",
+      "gigantamax": false,
+      "tier": "1"
+    },
+    {
+      "name": "Feebas",
+      "gigantamax": false,
+      "tier": "2"
+    },
+    {
+      "name": "Machop",
+      "gigantamax": false,
+      "tier": "2"
+    },
+    {
+      "name": "Sneasel",
+      "gigantamax": false,
+      "tier": "2"
+    },
+    {
+      "name": "Espurr",
+      "gigantamax": false,
+      "tier": "2"
+    },
+    {
+      "name": "Eevee",
+      "gigantamax": false,
+      "tier": "2"
+    },
+    {
+      "name": "Shuckle",
+      "gigantamax": false,
+      "tier": "2"
+    },
+    {
+      "name": "Wailmer",
+      "gigantamax": false,
+      "tier": "2"
+    },
+    {
+      "name": "Darumaka",
+      "gigantamax": false,
+      "tier": "2"
+    },
+    {
+      "name": "Magmar",
+      "gigantamax": false,
+      "tier": "3"
+    },
+    {
+      "name": "Passimian",
+      "gigantamax": false,
+      "tier": "3"
+    },
+    {
+      "name": "Hitmontop",
+      "gigantamax": false,
+      "tier": "3"
+    },
+    {
+      "name": "Chansey",
+      "gigantamax": false,
+      "tier": "3"
+    },
+    {
+      "name": "Cryogonal",
+      "gigantamax": false,
+      "tier": "3"
+    },
+    {
+      "name": "Drampa",
+      "gigantamax": false,
+      "tier": "3"
+    },
+    {
+      "name": "Deino",
+      "gigantamax": false,
+      "tier": "3"
+    },
+    {
+      "name": "Electabuzz",
+      "gigantamax": false,
+      "tier": "3"
+    },
+    {
+      "name": "Hitmonlee",
+      "gigantamax": false,
+      "tier": "3"
+    },
+    {
+      "name": "Beldum",
+      "gigantamax": false,
+      "tier": "3"
+    },
+    {
+      "name": "Hitmonchan",
+      "gigantamax": false,
+      "tier": "3"
+    },
+    {
+      "name": "Sableye",
+      "gigantamax": false,
+      "tier": "3"
+    },
+    {
+      "name": "Falinks",
+      "gigantamax": false,
+      "tier": "3"
+    },
+    {
+      "name": "Moltres",
+      "gigantamax": false,
+      "tier": "5"
+    }
+  ],
   "source": "https://leekduck.com/feeds/events.json",
-  "updatedAt": "2026-12-12T21:43:09.547667+00:00"
+  "currentSource": "https://www.snacknap.com/max-battles",
+  "updatedAt": "2026-12-12T22:13:53.907218+00:00"
 }
