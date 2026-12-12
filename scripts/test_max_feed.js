@@ -1,0 +1,11 @@
+const fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path');
+const src=fs.readFileSync(path.join(__dirname,'../app.html'),'utf8');
+const transform=src.match(/\/\/<transform>([\s\S]*?)\/\/<\/transform>/)[1];
+const compactMax=new Function(transform+';return compactMax;')();
+const now=Date.parse('2026-12-12T19:00:00Z'),boss={pokemon:'INTELEON_GIGANTAMAX',upcoming:true,startDate:now+60e3,bossStats:{hp:60000,cpm:.75}};
+const feed=tier=>({tiers:[{tier,info:{hp:60000,cpm:.75},raids:[boss]}]});
+const upcoming=compactMax(feed('RAID_LEVEL_6_MAX'),now).b[0];
+assert.equal(upcoming[2],2,'upcoming boss in a current tier must not be presented as live');
+assert.equal(compactMax(feed('RAID_LEVEL_6_MAX'),now+120e3).b[0][2],0,'started boss returns to current at its start time');
+assert.equal(compactMax(feed('RAID_LEVEL_6_MAX_LEGACY'),now).b[0][2],1,'legacy tier remains past');
+console.log('Max boss upcoming and tier status checks passed');

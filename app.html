@@ -216,8 +216,8 @@ const g=[],s=[],seen=new Set();(((by.SOURDOUGH_MOVE_MAPPING_SETTINGS||{}).sourdo
 const t={};(((by.BREAD_MOVE_MAPPING_SETTINGS||{}).breadMoveMappings||{}).mappings||[]).forEach(m=>{const v=mv(m.move);if(v)t[v[0]]=v[1];});
 return {d:[...d],g,s,t};}
 // Pokebattler raids: Max bosses [id, tier, 0 current / 1 past / 2 upcoming, hp, cpm, meter multiplier, meter decimals, verified], tier defaults, Dynamax list
-function compactMax(r){const b=[],t={};(r.tiers||[]).forEach(x=>{const m=String(x.tier).match(/^RAID_LEVEL_(\d(?:_\d)?)_MAX(?:_(LEGACY|FUTURE))?$/);if(!m)return;const st=m[2]==='LEGACY'?1:m[2]==='FUTURE'?2:0,i=x.info||{};if(i.hp)t[m[1]]=[i.hp,i.cpm];
-(x.raids||[]).forEach(y=>{const s=y.bossStats||i;if(y.pokemon&&s.hp)b.push([y.pokemon,m[1],st,s.hp,s.cpm,s.maxEnergyMultiplier||1,s.maxEnergyDecimals||0,s.source==='MAX_BOSS_STATS'?1:0]);});});
+function compactMax(r,now=Date.now()){const b=[],t={};(r.tiers||[]).forEach(x=>{const m=String(x.tier).match(/^RAID_LEVEL_(\d(?:_\d)?)_MAX(?:_(LEGACY|FUTURE))?$/);if(!m)return;const st=m[2]==='LEGACY'?1:m[2]==='FUTURE'?2:0,i=x.info||{};if(i.hp)t[m[1]]=[i.hp,i.cpm];
+(x.raids||[]).forEach(y=>{const s=y.bossStats||i,future=st===0&&y.upcoming===true&&typeof y.startDate==='number'&&Number.isFinite(y.startDate)&&y.startDate>now;if(y.pokemon&&s.hp)b.push([y.pokemon,m[1],future?2:st,s.hp,s.cpm,s.maxEnergyMultiplier||1,s.maxEnergyDecimals||0,s.source==='MAX_BOSS_STATS'?1:0]);});});
 return {b,t,dm:r.dynamaxPokemon||[]};}
 //</transform>
 let GM=/*GM*/null/*/GM*/;
@@ -699,22 +699,29 @@ let ALAST=null;
 function runAuto(){if($('auto').hidden){ADIRTY=true;return;}ADIRTY=false;const x=AX=aFind($('asp').value);$('ashw').hidden=!(x&&x[7]&1);
 if(x){if(ALAST!==null&&x[1]!==ALAST)$('ash').checked=false;ALAST=x[1];}
 // related Pokémon as links, like the IV tab (only those that can be picked here)
-const ok=new Set(aList().map(e=>e[1])),fam=x?famLinks(x[1],n=>ok.has(n)):'';$('afam').innerHTML=fam;$('afam').hidden=!fam;
-if(x){ls.set('rf-auto',{n:x[1],sh:$('ash').checked});const ts=x[5].split('/');AQ=AQ.filter(t=>ts.includes(t));
+const name=$('asp').value, fam=x?autoFamLinks(x,name):'';$('afam').innerHTML=fam;$('afam').hidden=!fam;
+if(x){ls.set('rf-auto',{n:name.trim().toLowerCase()===('g-max '+x[1]).toLowerCase()?'G-Max '+x[1]:x[1],sh:$('ash').checked});const ts=x[5].split('/');AQ=AQ.filter(t=>ts.includes(t));
 // a raid calculation for a type this Pokémon doesn't have is stopped, so its own types start right away
 if(AJOB&&!ts.includes(AJOB.t)){AJOB.cancel=true;AJOB=null;}}drawAuto();}
 function setAutoSrc(){$('asrc').textContent=srcLine('Stats: PvPoke',GMT,GMF)+'\n'+rocketSrc()+'\n'+raidSrc('Raid bosses')+'\n'+srcLine('Moves: game master (alexelgt)',RMT,RMF)+'\n'+srcLine('Max bosses: Pokebattler',MBT,MBF);}
 // Pokémon picker, same behaviour as the IV tab
 const aWords=n=>n.toLowerCase().split(/[\s()\-.'’:]+/).filter(Boolean),aList=()=>GM.p.filter(x=>!(x[7]&8));
-function aMatch(q){const ws=aWords(q);if(!ws.length)return [];const L=aList();let r=L.filter(x=>{const n=aWords(x[1]);return ws.every(w=>n.some(y=>y.startsWith(w)));});
-if(!r.length){const s=q.trim().toLowerCase();r=L.filter(x=>x[1].toLowerCase().includes(s));}
-return r.sort((a,b)=>(a[1].toLowerCase().startsWith(ws[0])?0:1)-(b[1].toLowerCase().startsWith(ws[0])?0:1)||(a[1].includes('(')?1:0)-(b[1].includes('(')?1:0));}
-function aFind(v){v=v.trim().toLowerCase();if(!v)return;const e=aList().find(x=>x[1].toLowerCase()===v);if(e)return e;const m=aMatch(v);return m.length===1?m[0]:undefined;}
+function aMatch(q){const ws=aWords(q);if(!ws.length)return [];const L=aList().map(x=>({x,n:x[1]}));
+maxPool().list.filter(c=>c.kind==='g').forEach(c=>L.push({x:c.x,n:'G-Max '+c.x[1]}));
+let r=L.filter(o=>{const n=aWords(o.n);return ws.every(w=>n.some(y=>y.startsWith(w)));});
+if(!r.length){const s=q.trim().toLowerCase();r=L.filter(o=>o.n.toLowerCase().includes(s));}
+return r.sort((a,b)=>(a.n.toLowerCase().startsWith(ws[0])?0:1)-(b.n.toLowerCase().startsWith(ws[0])?0:1)||(a.n.includes('(')?1:0)-(b.n.includes('(')?1:0));}
+function aFind(v){v=v.trim().toLowerCase();if(!v)return;const e=aList().find(x=>x[1].toLowerCase()===v);if(e)return e;
+const g=maxPool().list.find(c=>c.kind==='g'&&('g-max '+c.x[1]).toLowerCase()===v);if(g)return g.x;
+const m=aMatch(v),p=m.filter(o=>!o.n.toLowerCase().startsWith('g-max '));return p.length===1?p[0].x:m.length===1?m[0].x:undefined;}
+function autoFamLinks(x,name){const keep=new Set(aList().map(e=>e[1]));let h=famLinks(x[1],n=>keep.has(n));
+if(!maxPool().list.some(c=>c.kind==='g'&&c.x===x))return h;const n='G-Max '+x[1],cur=name.trim().toLowerCase()===n.toLowerCase();
+return h+'<div class="fam">'+(cur?'<span class="cur"><span>'+esc(n)+'</span></span>':'<button type="button" class="lnk" data-n="'+esc(n)+'"><span>'+esc(n)+'</span></button>')+'</div>';}
 const asug=$('asug');let ahi=-1,aitems=[];
 function aShow(){const q=$('asp').value.trim();if(!q){aHide();return;}aitems=aMatch(q).slice(0,10);if(!aitems.length){aHide();return;}
-ahi=-1;asug.innerHTML=aitems.map((x,i)=>'<li role="option" data-i="'+i+'">'+esc(x[1])+'</li>').join('');asug.hidden=false;$('asp').setAttribute('aria-expanded','true');}
+ahi=-1;asug.innerHTML=aitems.map((o,i)=>'<li role="option" data-i="'+i+'">'+esc(o.n)+'</li>').join('');asug.hidden=false;$('asp').setAttribute('aria-expanded','true');}
 function aHide(){asug.hidden=true;$('asp').setAttribute('aria-expanded','false');}
-function aPick(i){$('asp').value=aitems[i][1];aHide();runAuto();$('asp').blur();}
+function aPick(i){$('asp').value=aitems[i].n;aHide();runAuto();$('asp').blur();}
 asug.addEventListener('mousedown',e=>e.preventDefault());
 asug.addEventListener('click',e=>{const li=e.target.closest('li');if(li)aPick(+li.dataset.i);});
 $('asp').addEventListener('input',()=>{aShow();runAuto();});
@@ -738,7 +745,7 @@ function init(){$('tl').value=$('atl').value=S.tl;fillGrunts();setSrc();shareGM(
 function shareGM(){dispatchEvent(new CustomEvent('gamemaster',{detail:{d:GM.d,date:GMT,fallback:GMF}}));}
 // cached live data from earlier visits (drop caches from older versions)
 try{['rf-gm','rf-gm2','rf-gm3','rf-gm4','rf-gm5','rf-rk','rf-rm','rf-rm2','rf-rm3','rf-overall','rf-overall2','rf-overall3','rf-overall4','rf-overall5','rf-overall6','rf-overall7','rf-overall8','rf-overall9','gm7'].forEach(k=>localStorage.removeItem(k));}catch(e){}
-(()=>{const g=ls.get('rf-gm6'),r=ls.get('rf-rk3'),d=ls.get('rf-rd'),m=ls.get('rf-rm4'),x=ls.get('rf-mb');if(g&&g.d&&g.d.p&&g.d.c){GM=g.d;GMT=g.c;GMF=false;}if(r&&r.d&&r.d.g&&r.d.g.length){RK=r.d;RKT=r.c;RKF=false;RKE=!(Date.now()-r.t<=108e5);}
+(()=>{const g=ls.get('rf-gm6'),r=ls.get('rf-rk3'),d=ls.get('rf-rd'),m=ls.get('rf-rm4'),x=ls.get('rf-mb2');if(g&&g.d&&g.d.p&&g.d.c){GM=g.d;GMT=g.c;GMF=false;}if(r&&r.d&&r.d.g&&r.d.g.length){RK=r.d;RKT=r.c;RKF=false;RKE=!(Date.now()-r.t<=108e5);}
 if(d&&d.s==='LeekDuck'&&d.e&&d.d&&d.d.b&&d.d.b.length){RD=d.d;RDT=d.c;RDE=!(Date.now()-d.t<=108e5);}if(m&&m.d&&Object.keys(m.d).length&&m.x&&m.x.d){RM=m.d;MX=m.x;RMT=m.c;RMF=false;}if(x&&x.d&&x.d.b&&x.d.b.length){MB=x.d;MBT=x.c;MBF=false;}})();
 init();
 
@@ -781,12 +788,12 @@ setInterval(()=>{if(!document.hidden)refreshLineups();},6e4);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshLineups();});
 addEventListener('pageshow',refreshLineups);addEventListener('online',refreshLineups);
 // refresh live data (at most every 3 h)
-(async()=>{const now=Date.now(),g=ls.get('rf-gm6')||{},raidMoves=ls.get('rf-rm4')||{},maxBattles=ls.get('rf-mb')||{};let ch=false;
+(async()=>{const now=Date.now(),g=ls.get('rf-gm6')||{},raidMoves=ls.get('rf-rm4')||{},maxBattles=ls.get('rf-mb2')||{};let ch=false;
 if(now-(g.t||0)>108e5){try{const res=await fetch('https://raw.githubusercontent.com/pvpoke/pvpoke/master/src/data/gamemaster.min.json',{cache:'no-cache'});if(res.ok){const d=compactGM(await res.json());if(d.p.length>500){let c=new Date().toISOString();try{const a=await fetch('https://api.github.com/repos/pvpoke/pvpoke/commits?path=src/data/gamemaster.min.json&per_page=1');if(a.ok){const j=await a.json();c=j[0].commit.committer.date;}}catch(e){}GM=d;GMT=c;GMF=false;IDX=null;ls.set('rf-gm6',{d,c,t:now});shareGM();ch=true;}}}catch(e){}}
 if(now-(raidMoves.t||0)>108e5){try{const ts=await fetch('https://raw.githubusercontent.com/alexelgt/game_masters/master/timestamp.json',{cache:'no-cache'});if(ts.ok){const u=(await ts.json()).uploadTime;
 if(u&&u===raidMoves.u)ls.set('rf-rm4',Object.assign({},raidMoves,{t:now}));
 else{const res=await fetch('https://raw.githubusercontent.com/alexelgt/game_masters/master/GAME_MASTER.json',{cache:'no-cache'});if(res.ok){const raw=await res.json(),d=compactRaidMoves(raw),x=compactMaxMoves(raw);if(Object.keys(d).length>200&&x.d.length){const c=new Date(+u||now).toISOString();RM=d;MX=x;RMT=c;RMF=false;ls.set('rf-rm4',{d,x,c,t:now,u});ch=true;}}}}}catch(e){}}
-if(now-(maxBattles.t||0)>108e5){try{const res=await fetch('https://fight.pokebattler.com/raids',{cache:'no-cache'});if(res.ok){const d=compactMax(await res.json());if(d.b.length){const c=new Date().toISOString();MB=d;MBT=c;MBF=false;ls.set('rf-mb',{d,c,t:now});ch=true;}}}catch(e){}}
+if(now-(maxBattles.t||0)>108e5){try{const res=await fetch('https://fight.pokebattler.com/raids',{cache:'no-cache'});if(res.ok){const d=compactMax(await res.json(),now);if(d.b.length){const c=new Date().toISOString();MB=d;MBT=c;MBF=false;ls.set('rf-mb2',{d,c,t:now});ch=true;}}}catch(e){}}
 if(ch){fillGrunts();setSrc();run();RCACHE.clear();fillBosses();setRaidSrc();runRaid();MCACHE.clear();fillMaxBosses();setMaxSrc();runMax();autoReset();setAutoSrc();runAuto();}})();
 try{if('serviceWorker' in navigator&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}
 })();

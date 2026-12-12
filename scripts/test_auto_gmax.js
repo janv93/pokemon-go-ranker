@@ -1,0 +1,15 @@
+const fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path');
+const src=fs.readFileSync(path.join(__dirname,'../app.html'),'utf8'),built=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+const obj=name=>JSON.parse(built.match(new RegExp('let '+name+'=(\\{.*?\\});'))[1]);
+const GM=obj('GM'),MX=obj('MX'),MB=obj('MB');
+const poolCode=src.slice(src.indexOf('let MXC=null,MXK=[];'),src.indexOf('\nfunction resolveMaxBoss'));
+const maxPool=new Function('GM','MX','MB','MAX_POWER','GMAX_POWER','maxMoveName',poolCode+';return maxPool;')(GM,MX,MB,350,450,x=>x);
+const autoCode=src.slice(src.indexOf('const aWords='),src.indexOf('\nconst asug='));
+const auto=new Function('GM','maxPool','famLinks','esc',autoCode+';return {aMatch,aFind,autoFamLinks};')(GM,maxPool,()=>'',x=>x);
+const matches=auto.aMatch('G-Max Inteleon');
+assert(matches.some(o=>o.n==='G-Max Inteleon'),'G-Max Inteleon must be selectable by its name');
+assert(auto.aMatch('Inteleon').some(o=>o.n==='Inteleon'),'the base Pokémon remains selectable');
+assert(auto.aMatch('Inteleon').some(o=>o.n==='G-Max Inteleon'),'G-Max form appears with the base Pokémon');
+assert.equal(auto.aFind('G-Max Inteleon')[1],'Inteleon','the G-Max option resolves to its base Pokémon');
+assert(auto.autoFamLinks(auto.aFind('Inteleon'),'Inteleon').includes('data-n="G-Max Inteleon"'),'the related Pokémon links include G-Max Inteleon');
+console.log('Auto G-Max selection and related-link checks passed');
