@@ -747,20 +747,22 @@ $('auto').addEventListener('pointermove',e=>{const st=e.target.closest('.st');if
 document.addEventListener('pointerdown',e=>{const st=e.target.closest('#auto .st');document.querySelectorAll('#auto .st').forEach(s=>{if(s!==st)stripTipOff(s);});if(st)stripTip(st,e.clientX);});
 $('auto').addEventListener('pointerout',e=>{const st=e.target.closest('.st');if(st&&e.pointerType==='mouse'&&!st.contains(e.relatedTarget))stripTipOff(st);});
 // when every section is hidden: why, per section
-function noneReasons(x,sh,types){const weakNone=t=>'nothing is weak to '+TN(t);
+function noneReasons(x,sh,types,maxOnly){const weakNone=t=>'nothing is weak to '+TN(t);
 const rocket=isMega(x)?'Megas are left out':types.map(t=>autoRocket(t).n?'no '+TN(t)+' fast move':weakNone(t)).join(' · ');
 const raid=types.map(t=>autoRaidBosses(t).length?'no '+TN(t)+' move':weakNone(t)).join(' · ');
 const max=isMega(x)?'Megas can\'t Dynamax':sh?'Shadows can\'t Dynamax':'Can\'t Dynamax';
 const cap=s=>s[0].toUpperCase()+s.slice(1);
+if(maxOnly)return '<h2 class="sh">Nothing to rank</h2><ul class="nl"><li><b>Max</b>'+esc(cap(max))+'</li></ul>';
 return '<h2 class="sh">Nothing to rank</h2><ul class="nl"><li><b>Rocket</b>'+esc(cap(rocket))+'</li><li><b>Raid</b>'+esc(cap(raid))+'</li><li><b>Max</b>'+esc(max)+'</li></ul>';}
 // raidOnly: just the Raid section (progress while its ranks are calculated), so hovering elsewhere isn't interrupted
 function drawAuto(raidOnly){if($('auto').hidden)return;const x=AX;if(!x)raidOnly=false;if(!raidOnly)AST.clear();$('anone').hidden=true;
 if(!x){$('arocket').hidden=false;$('arocket').innerHTML=err('Pick a Pokémon from the list.');$('araid').hidden=$('amax').hidden=true;showTl(false);return;}
-const sh=!!(x[7]&1)&&$('ash').checked,k=x[0]+(sh?'_s':''),types=x[5].split('/');
-const secs=[['arocket','Rocket',()=>rocketSection(x,k,types)],['araid','Raid',()=>raidSection(x,sh,k,types)],['amax','Max',()=>maxSection(x,sh,types)]];
+const sh=!!(x[7]&1)&&$('ash').checked,k=x[0]+(sh?'_s':''),types=x[5].split('/'),maxOnly=autoGmaxSelection(x,$('asp').value);
+if(maxOnly)$('arocket').hidden=$('araid').hidden=true;
+const secs=maxOnly?[['amax','Max',()=>maxSection(x,sh,types)]]:[['arocket','Rocket',()=>rocketSection(x,k,types)],['araid','Raid',()=>raidSection(x,sh,k,types)],['amax','Max',()=>maxSection(x,sh,types)]];
 // a section without a single rank (and nothing still calculating) is hidden: megas in Rocket and Max, shadows and non-Dynamax Pokémon in Max, Normal types…
 secs.forEach(([id,title,f])=>{if(raidOnly&&id!=='araid')return;const h=f(),on=/class="rn"|<u /.test(h);$(id).hidden=!on;$(id).innerHTML=on?'<h2 class="sh">'+title+'</h2>'+h:'';});
-if(secs.every(([id])=>$(id).hidden)){$('anone').innerHTML=noneReasons(x,sh,types);$('anone').hidden=false;}showTl(!$('arocket').hidden);}
+if(secs.every(([id])=>$(id).hidden)){$('anone').innerHTML=noneReasons(x,sh,types,maxOnly);$('anone').hidden=false;}showTl(!$('arocket').hidden);}
 // the trainer level only matters for Rocket: shown only with the Rocket section (the row goes too when the Shadow box is also hidden)
 function showTl(on){$('atlw').hidden=!on;$('arow').hidden=!on&&$('ashw').hidden;}
 // the Shadow box is unchecked when another Pokémon is picked
@@ -768,10 +770,10 @@ let ALAST=null;
 function runAuto(){if($('auto').hidden){ADIRTY=true;return;}ADIRTY=false;const x=AX=aFind($('asp').value);$('ashw').hidden=!(x&&x[7]&1);
 if(x){if(ALAST!==null&&x[1]!==ALAST)$('ash').checked=false;ALAST=x[1];}
 // related Pokémon as links, like the IV tab (only those that can be picked here)
-const name=$('asp').value, fam=x?autoFamLinks(x,name):'';$('afam').innerHTML=fam;$('afam').hidden=!fam;
-if(x){ls.set('rf-auto',{n:name.trim().toLowerCase()===('g-max '+x[1]).toLowerCase()?'G-Max '+x[1]:x[1],sh:$('ash').checked});const ts=x[5].split('/');AQ=AQ.filter(t=>ts.includes(t));
+const name=$('asp').value,maxOnly=x&&autoGmaxSelection(x,name),fam=x?autoFamLinks(x,name):'';$('afam').innerHTML=fam;$('afam').hidden=!fam;
+if(x){ls.set('rf-auto',{n:maxOnly?'G-Max '+x[1]:x[1],sh:$('ash').checked});const ts=x[5].split('/');AQ=maxOnly?[]:AQ.filter(t=>ts.includes(t));
 // a raid calculation for a type this Pokémon doesn't have is stopped, so its own types start right away
-if(AJOB&&!ts.includes(AJOB.t)){AJOB.cancel=true;AJOB=null;}}drawAuto();}
+if(AJOB&&(maxOnly||!ts.includes(AJOB.t))){AJOB.cancel=true;AJOB=null;}}drawAuto();}
 function setAutoSrc(){$('asrc').textContent=srcLine('Stats: PvPoke',GMT,GMF)+'\n'+rocketSrc()+'\n'+raidSrc('Raid bosses')+'\n'+srcLine('Moves: game master (alexelgt)',RMT,RMF)+'\n'+srcLine('Max bosses: Pokebattler',MBT,MBF);}
 // Pokémon picker, same behaviour as the IV tab
 const aWords=n=>n.toLowerCase().split(/[\s()\-.'’:]+/).filter(Boolean),aList=()=>GM.p.filter(x=>!(x[7]&8));
@@ -783,9 +785,10 @@ return r.sort((a,b)=>(a.n.toLowerCase().startsWith(ws[0])?0:1)-(b.n.toLowerCase(
 function aFind(v){v=v.trim().toLowerCase();if(!v)return;const e=aList().find(x=>x[1].toLowerCase()===v);if(e)return e;
 const g=maxPool().list.find(c=>c.kind==='g'&&('g-max '+c.x[1]).toLowerCase()===v);if(g)return g.x;
 const m=aMatch(v),p=m.filter(o=>!o.n.toLowerCase().startsWith('g-max '));return p.length===1?p[0].x:m.length===1?m[0].x:undefined;}
+function autoGmaxSelection(x,name){return !!x&&name.trim().toLowerCase()===('g-max '+x[1]).toLowerCase()&&maxPool().list.some(c=>c.kind==='g'&&c.x===x);}
 function autoFamLinks(x,name){const keep=new Set(aList().map(e=>e[1])),n='G-Max '+x[1];
 if(!maxPool().list.some(c=>c.kind==='g'&&c.x===x))return famLinks(x[1],v=>keep.has(v));
-const cur=name.trim().toLowerCase()===n.toLowerCase(),h=famLinks(x[1],v=>keep.has(v),cur?n:x[1]);
+const cur=autoGmaxSelection(x,name),h=famLinks(x[1],v=>keep.has(v),cur?n:x[1]);
 return cur?h:h+'<div class="fam"><button type="button" class="lnk" data-n="'+esc(n)+'"><span>'+esc(n)+'</span></button></div>';}
 const asug=$('asug');let ahi=-1,aitems=[];
 function aShow(){const q=$('asp').value.trim();if(!q){aHide();return;}aitems=aMatch(q).slice(0,10);if(!aitems.length){aHide();return;}
