@@ -113,8 +113,8 @@ def collect_events(events, now, get):
         if not isinstance(event, dict):
             raise ValueError("Invalid LeekDuck event")
         event_id = event.get("eventID")
-        if not isinstance(event_id, str) or not re.fullmatch(r"[a-z0-9-]+", event_id):
-            raise ValueError("Invalid LeekDuck event ID")
+        if not isinstance(event_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]+", event_id):
+            raise ValueError(f"Invalid LeekDuck event ID: {event_id!r}")
         if not MAX_EVENT.search(event_id):
             continue
         start = parse_event_date(event.get("start"))

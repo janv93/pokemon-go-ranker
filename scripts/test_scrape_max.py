@@ -52,6 +52,7 @@ class MaxBattleScraperTests(unittest.TestCase):
             {"eventID": "old-max-battle", "start": "2026-11-01T10:00:00Z", "end": "2026-11-02T10:00:00Z"},
             {"eventID": "max-battle-day", "start": "2026-12-10T10:00:00Z", "end": "2026-12-13T10:00:00Z"},
             {"eventID": "ordinary-event", "start": "2026-12-10T10:00:00Z", "end": "2026-12-13T10:00:00Z"},
+            {"eventID": "gbl-season_cup-2026", "start": "2026-12-10T10:00:00Z", "end": "2026-12-13T10:00:00Z"},
             {"eventID": "future-max", "start": "2026-12-14T10:00:00Z", "end": "2026-12-14T20:00:00Z"},
         ]
         urls = []
