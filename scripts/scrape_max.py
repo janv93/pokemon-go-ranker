@@ -181,17 +181,23 @@ def fetch(url):
 
 def main():
     now = datetime.now(timezone.utc)
-    for path in ("/", "/boss/", "/max-battles/", "/dynamax/", "/max-battle-bosses/"):
+    for path in (
+        "/boss/", "/bosses/", "/raid-bosses/", "/max/", "/max-battle/",
+        "/power-spots/", "/feeds/bosses.json", "/feeds/boss.json",
+        "/feeds/raids.json", "/feeds/max.json", "/feeds/max-battles.json",
+        "/feeds/dynamax.json", "/sitemap.xml",
+    ):
         try:
             html = fetch(BASE_URL + path)
             soup = BeautifulSoup(html, "html.parser")
+            locations = [x.get_text(strip=True) for x in soup.select("loc")]
             links = sorted({
                 link.get("href", "")
                 for link in soup.select("a[href]")
-                if re.search(r"max|dynamax|power.?spot", link.get("href", ""), re.I)
+                if re.search(r"max|dynamax|power.?spot|boss", link.get("href", ""), re.I)
             })
             headings = [h.get_text(" ", strip=True) for h in soup.select("h1, h2, h3")][:30]
-            print(f"PROBE {path}: title={soup.title.get_text(' ', strip=True) if soup.title else ''!r}; headings={headings!r}; links={links[:30]!r}")
+            print(f"PROBE {path}: title={soup.title.get_text(' ', strip=True) if soup.title else ''!r}; headings={headings!r}; links={links[:30]!r}; locations={[x for x in locations if re.search('max|dynamax|power|boss', x, re.I)][:30]!r}")
         except Exception as error:
             print(f"PROBE {path}: {error}")
     events = collect_events(json.loads(fetch(URL)), now, fetch)
