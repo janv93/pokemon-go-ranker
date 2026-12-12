@@ -181,6 +181,19 @@ def fetch(url):
 
 def main():
     now = datetime.now(timezone.utc)
+    for path in ("/", "/boss/", "/max-battles/", "/dynamax/", "/max-battle-bosses/"):
+        try:
+            html = fetch(BASE_URL + path)
+            soup = BeautifulSoup(html, "html.parser")
+            links = sorted({
+                link.get("href", "")
+                for link in soup.select("a[href]")
+                if re.search(r"max|dynamax|power.?spot", link.get("href", ""), re.I)
+            })
+            headings = [h.get_text(" ", strip=True) for h in soup.select("h1, h2, h3")][:30]
+            print(f"PROBE {path}: title={soup.title.get_text(' ', strip=True) if soup.title else ''!r}; headings={headings!r}; links={links[:30]!r}")
+        except Exception as error:
+            print(f"PROBE {path}: {error}")
     events = collect_events(json.loads(fetch(URL)), now, fetch)
     output = Path(__file__).resolve().parents[1] / "data" / "max.json"
     write_feed(output, {
