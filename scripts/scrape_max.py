@@ -38,6 +38,22 @@ def parse_max_battles(html):
 
     title = " ".join(x.get_text(" ", strip=True) for x in content.select("h1"))
     title_is_gmax = bool(re.search(r"gigantamax|g-max", title, re.I))
+    if re.search(r"\bmax\s+mondays?\b", title, re.I):
+        bosses = []
+        seen = set()
+        tier = parse_tier(title, title_is_gmax)
+        for name_element in content.select(".pkmn-list-flex .pkmn-name"):
+            name = name_element.get_text(" ", strip=True)
+            gigantamax = bool(re.search(r"gigantamax|g-max", name + " " + title, re.I))
+            name = re.sub(r"^(?:gigantamax|dynamax|g-max)\s+", "", name, flags=re.I).strip()
+            if not name:
+                raise ValueError("Max Battle card has no Pokémon name")
+            key = (name.casefold(), gigantamax, tier)
+            if key not in seen:
+                seen.add(key)
+                bosses.append({"name": name, "gigantamax": gigantamax, "tier": tier})
+        return bosses
+
     section = None
     max_battles = False
     heading = title
@@ -111,7 +127,6 @@ def collect_events(events, now, get):
     result = []
     candidate_ids = []
     eligible_ids = []
-    empty_pages = []
     for event in events:
         if not isinstance(event, dict):
             raise ValueError("Invalid LeekDuck event")
@@ -137,25 +152,12 @@ def collect_events(events, now, get):
                 "end": event["end"],
                 "b": bosses,
             })
-        else:
-            page = BeautifulSoup(html, "html.parser")
-            content = page.select_one(".page-content")
-            page_title = page.title.get_text(" ", strip=True) if page.title else ""
-            title = " ".join(x.get_text(" ", strip=True) for x in content.select("h1"))
-            headings = [h.get_text(" ", strip=True) for h in content.select("h2, h3, h4")]
-            names = [name.get_text(" ", strip=True) for name in content.select(".pkmn-name")]
-            preview = content.get_text(" ", strip=True)[:1200]
-            empty_pages.append(
-                f"{event_id}: title={page_title!r}, h1={title!r}, headings={headings!r}, "
-                f"Pokemon={names!r}, preview={preview!r}"
-            )
 
     if not result:
         raise ValueError(
             "No current or near-future Max Battle bosses found "
             f"(matching event IDs: {candidate_ids[:20]!r}; "
-            f"within date window: {eligible_ids[:20]!r}; "
-            f"empty pages: {empty_pages[:10]!r})"
+            f"within date window: {eligible_ids[:20]!r})"
         )
     return result
 

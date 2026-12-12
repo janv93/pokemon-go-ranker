@@ -46,6 +46,16 @@ class MaxBattleScraperTests(unittest.TestCase):
             {"name": "Inteleon", "gigantamax": False, "tier": "3"},
         ])
 
+    def test_extracts_featured_dynamax_pokemon_from_max_monday(self):
+        html = page(
+            '<h2>Leek Duck</h2>',
+            name="Eevee",
+            title="Dynamax Eevee during Max\u00a0Monday",
+        )
+        self.assertEqual(parse_max_battles(html), [
+            {"name": "Eevee", "gigantamax": False, "tier": "1"},
+        ])
+
     def test_collects_only_active_or_near_future_max_events(self):
         now = datetime(2026, 12, 12, 12, tzinfo=timezone.utc)
         events = [
