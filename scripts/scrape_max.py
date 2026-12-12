@@ -138,10 +138,17 @@ def collect_events(events, now, get):
                 "b": bosses,
             })
         else:
-            content = BeautifulSoup(html, "html.parser").select_one(".page-content")
+            page = BeautifulSoup(html, "html.parser")
+            content = page.select_one(".page-content")
+            page_title = page.title.get_text(" ", strip=True) if page.title else ""
+            title = " ".join(x.get_text(" ", strip=True) for x in content.select("h1"))
             headings = [h.get_text(" ", strip=True) for h in content.select("h2, h3, h4")]
             names = [name.get_text(" ", strip=True) for name in content.select(".pkmn-name")]
-            empty_pages.append(f"{event_id}: headings={headings!r}, Pokemon={names!r}")
+            preview = content.get_text(" ", strip=True)[:1200]
+            empty_pages.append(
+                f"{event_id}: title={page_title!r}, h1={title!r}, headings={headings!r}, "
+                f"Pokemon={names!r}, preview={preview!r}"
+            )
 
     if not result:
         raise ValueError(
