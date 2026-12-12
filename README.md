@@ -22,12 +22,20 @@ potentially outdated.
 The feed includes current and near-future raid events; the app selects regular
 and shadow lineups using their start and end times in the device's timezone.
 
+The same workflow also publishes Max Battle schedules from
+[LeekDuck's event feed](https://leekduck.com/feeds/events.json) to `data/max.json`.
+The app uses those event start/end times to decide which Max bosses are current;
+Pokebattler remains the source for historical boss stats. The feed refreshes with
+the other live data every 10 minutes while visible and on resume. On refresh
+failure, the app keeps its cached schedule and warns that it may be stale; without
+a cached schedule, it does not display Pokebattler's current-boss flags.
+
 The same workflow also publishes Rocket lineups from
 [LeekDuck](https://leekduck.com/rocket-lineups/) to `data/rocket.json`. The app
 checks the feed every 10 minutes while visible and on resume. If it is unavailable
 or invalid, the app retains the previous lineups and warns that they may be stale.
-Either scrape can publish independently if the other fails; the workflow reports
-failure if either scrape fails. Feeds are committed only when their data changes;
+Each scrape can publish independently if another fails; the workflow reports
+failure if any scrape fails. Feeds are committed only when their data changes;
 their timestamps indicate the last change, not the last successful scrape. The
 app cannot detect a failed scrape while an otherwise valid published feed remains
 available, so monitor workflow failures separately.
@@ -58,6 +66,8 @@ python -m pip install -r scripts/requirements.txt
 python -m unittest discover -s scripts -p 'test_*.py'
 node scripts/test_raid_feed.js
 node scripts/test_rocket_feed.js
+node scripts/test_max_feed.js
 python scripts/scrape_raids.py
 python scripts/scrape_rocket.py
+python scripts/scrape_max.py
 ```
