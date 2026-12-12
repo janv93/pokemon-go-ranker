@@ -192,9 +192,12 @@ def main():
     match = snacknap.find(string=re.compile(r"D-Max Chansey", re.I))
     if match:
         node = match.parent
-        for _ in range(4):
+        for _ in range(7):
             print("SNACKNAP CARD", node.name, node.get("class"), str(node)[:1600])
             node = node.parent
+    for heading in snack_content.find_all(re.compile(r"^h[1-6]$")):
+        if "tier" in heading.get_text(" ", strip=True).lower():
+            print("SNACKNAP TIER", heading.get_text(" ", strip=True), str(heading.parent)[:1600])
     feed_events = json.loads(fetch(URL))
     for event in feed_events:
         start = parse_event_date(event["start"])
