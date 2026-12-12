@@ -181,6 +181,14 @@ def fetch(url):
 
 def main():
     now = datetime.now(timezone.utc)
+    snacknap = BeautifulSoup(fetch("https://www.snacknap.com/max-battles"), "html.parser")
+    snack_content = snacknap.select_one("main") or snacknap
+    print(
+        "SNACKNAP PAGE",
+        snacknap.title.get_text(" ", strip=True) if snacknap.title else "",
+        [h.get_text(" ", strip=True) for h in snack_content.select("h1, h2, h3")],
+        snack_content.get_text(" ", strip=True)[:5000],
+    )
     feed_events = json.loads(fetch(URL))
     for event in feed_events:
         start = parse_event_date(event["start"])
