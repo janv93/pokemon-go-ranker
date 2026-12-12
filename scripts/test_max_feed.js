@@ -1,5 +1,10 @@
 const fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path');
 const src=fs.readFileSync(path.join(__dirname,'../app.html'),'utf8');
+const built=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+assert(src.includes("ls.get('rf-mb3')"),'use the new cache version after the status parser fix');
+assert(!src.includes("ls.get('rf-mb2')"),'ignore cached boss status from the old parser');
+const embedded=JSON.parse(built.match(/let MB=(\{.*?\});/)[1]);
+assert(embedded.b.filter(b=>b[0]==='INTELEON_GIGANTAMAX').every(b=>b[2]!==0),'bundled Inteleon entries are legacy/upcoming, never current');
 const transform=src.match(/\/\/<transform>([\s\S]*?)\/\/<\/transform>/)[1];
 const compactMax=new Function(transform+';return compactMax;')();
 const now=Date.parse('2026-12-12T19:00:00Z'),boss={pokemon:'INTELEON_GIGANTAMAX',upcoming:true,startDate:now+60e3,bossStats:{hp:60000,cpm:.75}};

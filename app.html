@@ -749,7 +749,7 @@ function init(){$('tl').value=$('atl').value=S.tl;fillGrunts();setSrc();shareGM(
 function shareGM(){dispatchEvent(new CustomEvent('gamemaster',{detail:{d:GM.d,date:GMT,fallback:GMF}}));}
 // cached live data from earlier visits (drop caches from older versions)
 try{['rf-gm','rf-gm2','rf-gm3','rf-gm4','rf-gm5','rf-rk','rf-rm','rf-rm2','rf-rm3','rf-overall','rf-overall2','rf-overall3','rf-overall4','rf-overall5','rf-overall6','rf-overall7','rf-overall8','rf-overall9','gm7'].forEach(k=>localStorage.removeItem(k));}catch(e){}
-(()=>{const g=ls.get('rf-gm6'),r=ls.get('rf-rk3'),d=ls.get('rf-rd'),m=ls.get('rf-rm4'),x=ls.get('rf-mb2');if(g&&g.d&&g.d.p&&g.d.c){GM=g.d;GMT=g.c;GMF=false;}if(r&&r.d&&r.d.g&&r.d.g.length){RK=r.d;RKT=r.c;RKF=false;RKE=!(Date.now()-r.t<=108e5);}
+(()=>{const g=ls.get('rf-gm6'),r=ls.get('rf-rk3'),d=ls.get('rf-rd'),m=ls.get('rf-rm4'),x=ls.get('rf-mb3');if(g&&g.d&&g.d.p&&g.d.c){GM=g.d;GMT=g.c;GMF=false;}if(r&&r.d&&r.d.g&&r.d.g.length){RK=r.d;RKT=r.c;RKF=false;RKE=!(Date.now()-r.t<=108e5);}
 if(d&&d.s==='LeekDuck'&&d.e&&d.d&&d.d.b&&d.d.b.length){RD=d.d;RDT=d.c;RDE=!(Date.now()-d.t<=108e5);}if(m&&m.d&&Object.keys(m.d).length&&m.x&&m.x.d){RM=m.d;MX=m.x;RMT=m.c;RMF=false;}if(x&&x.d&&x.d.b&&x.d.b.length){MB=x.d;MBT=x.c;MBF=false;}})();
 init();
 
@@ -792,12 +792,12 @@ setInterval(()=>{if(!document.hidden)refreshLineups();},6e4);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshLineups();});
 addEventListener('pageshow',refreshLineups);addEventListener('online',refreshLineups);
 // refresh live data (at most every 3 h)
-(async()=>{const now=Date.now(),g=ls.get('rf-gm6')||{},raidMoves=ls.get('rf-rm4')||{},maxBattles=ls.get('rf-mb2')||{};let ch=false;
+(async()=>{const now=Date.now(),g=ls.get('rf-gm6')||{},raidMoves=ls.get('rf-rm4')||{},maxBattles=ls.get('rf-mb3')||{};let ch=false;
 if(now-(g.t||0)>108e5){try{const res=await fetch('https://raw.githubusercontent.com/pvpoke/pvpoke/master/src/data/gamemaster.min.json',{cache:'no-cache'});if(res.ok){const d=compactGM(await res.json());if(d.p.length>500){let c=new Date().toISOString();try{const a=await fetch('https://api.github.com/repos/pvpoke/pvpoke/commits?path=src/data/gamemaster.min.json&per_page=1');if(a.ok){const j=await a.json();c=j[0].commit.committer.date;}}catch(e){}GM=d;GMT=c;GMF=false;IDX=null;ls.set('rf-gm6',{d,c,t:now});shareGM();ch=true;}}}catch(e){}}
 if(now-(raidMoves.t||0)>108e5){try{const ts=await fetch('https://raw.githubusercontent.com/alexelgt/game_masters/master/timestamp.json',{cache:'no-cache'});if(ts.ok){const u=(await ts.json()).uploadTime;
 if(u&&u===raidMoves.u)ls.set('rf-rm4',Object.assign({},raidMoves,{t:now}));
 else{const res=await fetch('https://raw.githubusercontent.com/alexelgt/game_masters/master/GAME_MASTER.json',{cache:'no-cache'});if(res.ok){const raw=await res.json(),d=compactRaidMoves(raw),x=compactMaxMoves(raw);if(Object.keys(d).length>200&&x.d.length){const c=new Date(+u||now).toISOString();RM=d;MX=x;RMT=c;RMF=false;ls.set('rf-rm4',{d,x,c,t:now,u});ch=true;}}}}}catch(e){}}
-if(now-(maxBattles.t||0)>108e5){try{const res=await fetch('https://fight.pokebattler.com/raids',{cache:'no-cache'});if(res.ok){const d=compactMax(await res.json(),now);if(d.b.length){const c=new Date().toISOString();MB=d;MBT=c;MBF=false;ls.set('rf-mb2',{d,c,t:now});ch=true;}}}catch(e){}}
+if(now-(maxBattles.t||0)>108e5){try{const res=await fetch('https://fight.pokebattler.com/raids',{cache:'no-cache'});if(res.ok){const d=compactMax(await res.json(),now);if(d.b.length){const c=new Date().toISOString();MB=d;MBT=c;MBF=false;ls.set('rf-mb3',{d,c,t:now});ch=true;}}}catch(e){}}
 if(ch){fillGrunts();setSrc();run();RCACHE.clear();fillBosses();setRaidSrc();runRaid();MCACHE.clear();fillMaxBosses();setMaxSrc();runMax();autoReset();setAutoSrc();runAuto();}})();
 try{if('serviceWorker' in navigator&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}
 })();
