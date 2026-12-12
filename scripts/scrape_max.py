@@ -187,8 +187,8 @@ def collect_events(events, now, get):
             })
 
     if not result:
-        raise ValueError(
-            "No current or near-future Max Battle bosses found "
+        print(
+            "No current or near-future LeekDuck Max events found "
             f"(matching event IDs: {candidate_ids[:20]!r}; "
             f"within date window: {eligible_ids[:20]!r})"
         )

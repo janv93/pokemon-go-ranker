@@ -799,13 +799,13 @@ catch(e){console.warn('Rocket refresh failed; retaining previous lineups',e);RKE
 refreshRocket();
 async function fetchMax(now){const res=await fetch('https://raw.githubusercontent.com/janv93/pokemon-go-ranker/main/data/max.json',{cache:'no-cache',signal:AbortSignal.timeout(15000)});
 if(!res.ok)throw new Error('Max Battle feed HTTP '+res.status);const d=await res.json(),age=Date.parse(d.updatedAt),validBoss=b=>b&&typeof b.name==='string'&&b.name.trim()&&typeof b.gigantamax==='boolean'&&/^[1-6]$/.test(b.tier);
-if(!Array.isArray(d.events)||!Number.isFinite(age)||age>now+3e5||!d.events.length||!d.events.every(e=>typeof e.start==='string'&&Number.isFinite(Date.parse(e.start))&&typeof e.end==='string'&&Number.isFinite(Date.parse(e.end))&&Date.parse(e.start)<Date.parse(e.end)&&Array.isArray(e.b)&&e.b.length&&e.b.every(validBoss))||(d.current!==undefined&&(!Array.isArray(d.current)||d.current.length<8||d.current.length>150||!d.current.every(validBoss))))throw new Error('Max Battle feed invalid');
+if(!Array.isArray(d.events)||!Number.isFinite(age)||age>now+3e5||!d.events.every(e=>typeof e.start==='string'&&Number.isFinite(Date.parse(e.start))&&typeof e.end==='string'&&Number.isFinite(Date.parse(e.end))&&Date.parse(e.start)<Date.parse(e.end)&&Array.isArray(e.b)&&e.b.length&&e.b.every(validBoss))||(d.current!==undefined&&(!Array.isArray(d.current)||d.current.length<8||d.current.length>150||!d.current.every(validBoss)))||(!d.events.length&&(!Array.isArray(d.current)||d.current.length<8)))throw new Error('Max Battle feed invalid');
 return {d,c:d.updatedAt};}
 let MAX_REFRESHING=false;
 let MAXACTIVE='';
 function syncMaxSchedule(now){const active=currentMaxBossRows(now).map(b=>JSON.stringify(b)).sort().join('|');if(active===MAXACTIVE)return;MAXACTIVE=active;MBL=null;MBK=[];MXC=null;MXK=[];MCACHE.clear();fillMaxBosses();runMax();autoReset();runAuto();}
 async function refreshMax(){if(MAX_REFRESHING)return;const now=Date.now(),cached=ls.get('rf-max')||{};MAX_REFRESHING=true;
-try{const {d,c}=now-(cached.t||0)<=6e5&&cached.d&&cached.d.events?cached:await fetchMax(now),changed=JSON.stringify(d)!==JSON.stringify(ML);if(changed)ML=d;MLT=c;MLF=false;if(!(now-(cached.t||0)<=6e5&&cached.d&&cached.d.events))ls.set('rf-max',{d,c,t:now});setMaxSrc();setAutoSrc();syncMaxSchedule(now);}
+try{const freshCache=now-(cached.t||0)<=6e5&&cached.d&&cached.d.events&&Array.isArray(cached.d.current),{d,c}=freshCache?cached:await fetchMax(now),changed=JSON.stringify(d)!==JSON.stringify(ML);if(changed)ML=d;MLT=c;MLF=false;if(!freshCache)ls.set('rf-max',{d,c,t:now});setMaxSrc();setAutoSrc();syncMaxSchedule(now);}
 catch(e){console.warn('Max Battle refresh failed; retaining previous Max roster',e);MLF=true;setMaxSrc();setAutoSrc();try{syncMaxSchedule(now);}catch(scheduleError){console.warn('Cached Max Battle schedule is invalid',scheduleError);}}finally{MAX_REFRESHING=false;}}
 refreshMax();
 function refreshLineups(){refreshRaids();refreshRocket();refreshMax();}

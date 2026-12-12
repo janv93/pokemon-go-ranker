@@ -7,7 +7,7 @@ Notes for coding agents working on this repo. The README describes the app for u
 - `app.html`: the source: HTML, CSS and all app JS except the IV tab. **Edit this.**
 - `iv.js`: the IV tab. `build.js` inlines it into the page.
 - `build.js`: injects the fallback data into `app.html` and writes `index.html` (GitHub Pages) and `artifact.html` (page content only). Never edit those two by hand.
-  Usage: `node build.js <gamemaster.min.json> <rocket.json> <GAME_MASTER.json> <pokebattler-raids.json> [gamemasterDate] [raidMovesDate] [maxBossesDate] [leekduck-max.json]`
+  Usage: `node build.js <gamemaster.min.json> <rocket.json> <GAME_MASTER.json> <pokebattler-raids.json> [gamemasterDate] [raidMovesDate] [maxBossesDate] [max.json]`
 - `sw.js`, `manifest.webmanifest`: PWA. The service worker is network-first.
 
 No dependencies, no bundler, no CI. Plain JS in compact one-line style; follow it.

@@ -109,13 +109,12 @@ class MaxBattleScraperTests(unittest.TestCase):
         self.assertEqual(result[0]["start"], "2026-12-10T10:00:00Z")
         self.assertTrue(all(x["b"][0]["gigantamax"] for x in result))
 
-    def test_rejects_empty_or_invalid_event_pages(self):
+    def test_rejects_pages_without_content_and_allows_no_scheduled_events(self):
         with self.assertRaisesRegex(ValueError, "no page content"):
             parse_max_battles("<html>Blocked</html>")
-        with self.assertRaisesRegex(ValueError, "No current"):
-            collect_events([
+        self.assertEqual(collect_events([
                 {"eventID": "max-battle", "start": "2026-12-10T00:00:00Z", "end": "2026-12-13T00:00:00Z"}
-            ], datetime(2026, 12, 12, tzinfo=timezone.utc), lambda _: "<div class='page-content'></div>")
+            ], datetime(2026, 12, 12, tzinfo=timezone.utc), lambda _: "<div class='page-content'></div>"), [])
 
 
 if __name__ == "__main__":

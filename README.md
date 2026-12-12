@@ -2,7 +2,7 @@ https://janv93.github.io/pokemon-go-ranker/
 
 Installable as an app (PWA).
 
-Pokémon GO rankings with data from LeekDuck, PvPoke, Pokebattler and the game master:
+Pokémon GO rankings with data from LeekDuck, Snack Nap, PvPoke, Pokebattler and the game master:
 
 - **IV**: how your IVs rank in Little, Great, Ultra and Master League.
 - **Auto**: pick a Pokémon and see how it ranks among Pokémon of its own type in Rocket, Raid and Max Battles.
