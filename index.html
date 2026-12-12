@@ -546,8 +546,6 @@ const MAX_WORDS={goldrush:'Gold Rush',voltcrash:'Volt Crash',chistrike:'Chi Stri
 function maxMoveName(vfx){const p=String(vfx).split('_'),w=p.slice(1).map(x=>MAX_WORDS[x]||x[0].toUpperCase()+x.slice(1)).join(' ');
 if(p[0]==='gmax')return 'G-Max '+w;if(/^(behemoth|dynamax)/.test(p[1]||''))return w;return 'Max '+w;}
 const maxStars=st=>parseFloat(String(st).replace('_','.'));
-// Pokebattler currently leaves last week's Inteleon in its current tier; keep it in All time only.
-function isCurrentMaxBoss(b){return !b[2]&&maxStars(b[1])>=3&&b[0]!=='INTELEON_GIGANTAMAX';}
 // who can join: Dynamax (game master), Gigantamax that have been out (Pokebattler), Zacian, Zamazenta and Eternatus with their own Max Move
 let MXC=null,MXK=[];
 function maxPool(){if(MXK[0]===GM&&MXK[1]===MX&&MXK[2]===MB)return MXC;MXK=[GM,MX,MB];
@@ -573,7 +571,7 @@ const moves=(GM.c[x[0]]||[]).filter(k=>k[0]!=='*').map(raidMove).filter(c=>c&&c[
 return {key:x[0]+(g?'_g':''),label:(g?'G-Max ':'')+x[1],stars,x,types:x[5].split('/'),hp,M,d,atk:(x[2]+15)*bossCpm,def:(x[3]+15)*bossCpm,moves};}
 let MBL=null,MBK=[];
 function maxBosses(){if(MBK[0]===MB&&MBK[1]===GM&&MBK[2]===RM&&MBK[3]===MX)return MBL;MBK=[MB,GM,RM,MX];const seen=new Set(),bosses=[];
-MB.b.forEach(b=>{if(!isCurrentMaxBoss(b))return;const boss=maxBoss(b[0],b[1],b[3],b[4],b[5],b[6]);if(boss&&!seen.has(boss.key)){seen.add(boss.key);bosses.push(boss);}});
+MB.b.forEach(b=>{if(b[2]||maxStars(b[1])<3)return;const boss=maxBoss(b[0],b[1],b[3],b[4],b[5],b[6]);if(boss&&!seen.has(boss.key)){seen.add(boss.key);bosses.push(boss);}});
 MBL=[MAX_ALL,...bosses.sort((a,b)=>maxStars(b.stars)-maxStars(a.stars)||a.label.localeCompare(b.label))];return MBL;}
 // every 5★ and 6★ Max boss so far, plus legendary Dynamax Pokémon Pokebattler hasn't listed yet (tier defaults)
 function allTimeMaxBosses(){const seen=new Set(),bosses=[],big=MB.b.filter(b=>maxStars(b[1])>=5&&(b[2]<2||b[7])).sort((a,b)=>b[7]-a[7]||a[2]-b[2]);

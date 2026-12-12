@@ -15,8 +15,6 @@ assert.equal(compactMax(feed('RAID_LEVEL_6_MAX')).b[0][2],2,'upcoming status is 
 boss.startDate=Date.now()-7*864e5;
 assert.equal(compactMax(feed('RAID_LEVEL_6_MAX')).b[0][2],2,'a stale upcoming start date is still not treated as live');
 assert.equal(compactMax(feed('RAID_LEVEL_6_MAX_LEGACY')).b[0][2],1,'legacy tier remains past');
-const currentStatus=src.slice(src.indexOf('const maxStars='),src.indexOf('\n// who can join'));
-const isCurrentMaxBoss=new Function(currentStatus+';return isCurrentMaxBoss;')();
-assert.equal(isCurrentMaxBoss(['INTELEON_GIGANTAMAX','6',0]),false,'Pokebattler stale current-tier Inteleon is suppressed');
-assert.equal(isCurrentMaxBoss(['GENGAR_GIGANTAMAX','6',0]),true,'other current G-Max bosses remain listed');
+boss.upcoming=false;
+assert.equal(compactMax(feed('RAID_LEVEL_6_MAX')).b[0][2],0,'unflagged bosses in the current tier follow Pokebattler status');
 console.log('Max boss upcoming and tier status checks passed');
