@@ -1,7 +1,7 @@
 import unittest
 from datetime import datetime, timezone
 
-from scrape_max import collect_events, parse_max_battles
+from scrape_max import collect_events, parse_current_bosses, parse_max_battles
 
 
 def page(headings, name="Inteleon", title="Gigantamax Inteleon Max Battle Day"):
@@ -17,6 +17,38 @@ def page(headings, name="Inteleon", title="Gigantamax Inteleon Max Battle Day"):
 
 
 class MaxBattleScraperTests(unittest.TestCase):
+    def test_extracts_live_bosses_and_tiers_from_current_roster(self):
+        labels = [
+            ("t3", "D-Max Chansey"),
+            ("t3", "D-Max Deino"),
+            ("t2", "D-Max Espurr"),
+            ("t1", "D-Max Eevee"),
+            ("t1", "D-Max Pikachu"),
+            ("t2", "D-Max Shuckle"),
+            ("t3", "D-Max Falinks"),
+            ("t6", "G-Max Charizard"),
+        ]
+        html = '<div id="to-cards">' + "".join(
+            f'<div class="to-card" data-tier="{tier}"><div class="snk-tile">'
+            f'<p class="pkmn-title">{name}</p></div></div>'
+            for tier, name in labels
+        ) + "</div>"
+
+        bosses = parse_current_bosses(html)
+
+        self.assertEqual(len(bosses), 8)
+        self.assertIn({"name": "Chansey", "gigantamax": False, "tier": "3"}, bosses)
+        self.assertIn({"name": "Deino", "gigantamax": False, "tier": "3"}, bosses)
+        self.assertIn({"name": "Espurr", "gigantamax": False, "tier": "2"}, bosses)
+        self.assertIn({"name": "Charizard", "gigantamax": True, "tier": "6"}, bosses)
+
+    def test_rejects_unexpected_live_roster_shapes(self):
+        with self.assertRaisesRegex(ValueError, "roster size"):
+            parse_current_bosses('<div class="to-card" data-tier="t3"></div>')
+        html = '<div class="to-card" data-tier="t7"><p class="pkmn-title">D-Max Eevee</p></div>'
+        with self.assertRaisesRegex(ValueError, "tier"):
+            parse_current_bosses(html)
+
     def test_extracts_only_max_battles_and_detects_gigantamax(self):
         html = """
         <div class="page-content">
@@ -77,13 +109,12 @@ class MaxBattleScraperTests(unittest.TestCase):
         self.assertEqual(result[0]["start"], "2026-12-10T10:00:00Z")
         self.assertTrue(all(x["b"][0]["gigantamax"] for x in result))
 
-    def test_rejects_empty_or_invalid_event_pages(self):
+    def test_rejects_pages_without_content_and_allows_no_scheduled_events(self):
         with self.assertRaisesRegex(ValueError, "no page content"):
             parse_max_battles("<html>Blocked</html>")
-        with self.assertRaisesRegex(ValueError, "No current"):
-            collect_events([
+        self.assertEqual(collect_events([
                 {"eventID": "max-battle", "start": "2026-12-10T00:00:00Z", "end": "2026-12-13T00:00:00Z"}
-            ], datetime(2026, 12, 12, tzinfo=timezone.utc), lambda _: "<div class='page-content'></div>")
+            ], datetime(2026, 12, 12, tzinfo=timezone.utc), lambda _: "<div class='page-content'></div>"), [])
 
 
 if __name__ == "__main__":

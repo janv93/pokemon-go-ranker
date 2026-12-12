@@ -504,10 +504,11 @@ const moves=(GM.c[x[0]]||[]).filter(k=>k[0]!=='*').map(raidMove).filter(c=>c&&c[
 return {key:x[0]+(g?'_g':''),label:(g?'G-Max ':'')+x[1],stars,x,types:x[5].split('/'),hp,M,d,atk:(x[2]+15)*bossCpm,def:(x[3]+15)*bossCpm,moves};}
 const MAX_UNKNOWN=new Set();
 function currentMaxBossRows(now=Date.now()){const rows=[],seen=new Set(),names=new Map(GM.p.map(x=>[x[1].toLowerCase(),x]));
-(ML&&ML.events||[]).forEach(e=>{const start=Date.parse(e.start),end=Date.parse(e.end);if(!Number.isFinite(start)||!Number.isFinite(end)||start>now||end<=now)return;
-e.b.forEach(v=>{const regional=v.name.replace(/^(Alolan|Galarian|Hisuian|Paldean)\s+(.+)$/i,'$2 ($1)'),x=names.get(v.name.toLowerCase())||names.get(regional.toLowerCase());if(!x){if(!MAX_UNKNOWN.has(v.name)){console.warn('Unknown LeekDuck Max Battle Pokémon: '+v.name);MAX_UNKNOWN.add(v.name);}return;}MAX_UNKNOWN.delete(v.name);const id=x[0].toUpperCase()+(v.gigantamax?'_GIGANTAMAX':'');if(seen.has(id))return;seen.add(id);
-const old=MB.b.find(b=>b[0]===id),tier=old?old[1]:v.tier,defaults=MB.t[tier]||MB.t['5']||[15000,0.75];
-rows.push(old?[old[0],tier,0,old[3],old[4],old[5],old[6],old[7]]:[id,tier,0,defaults[0],defaults[1],1,0,0]);});});
+const add=v=>{const regional=v.name.replace(/^(Alolan|Galarian|Hisuian|Paldean)\s+(.+)$/i,'$2 ($1)'),x=names.get(v.name.toLowerCase())||names.get(regional.toLowerCase());if(!x){if(!MAX_UNKNOWN.has(v.name)){console.warn('Unknown current Max Battle Pokémon: '+v.name);MAX_UNKNOWN.add(v.name);}return;}MAX_UNKNOWN.delete(v.name);const id=x[0].toUpperCase()+(v.gigantamax?'_GIGANTAMAX':'');if(seen.has(id))return;seen.add(id);
+const old=MB.b.find(b=>b[0]===id),tier=v.tier,defaults=MB.t[tier]||MB.t['5']||[15000,0.75];
+rows.push(old?[old[0],tier,0,old[3],old[4],old[5],old[6],old[7]]:[id,tier,0,defaults[0],defaults[1],1,0,0]);};
+(ML&&ML.current||[]).forEach(add);
+(ML&&ML.events||[]).forEach(e=>{const start=Date.parse(e.start),end=Date.parse(e.end);if(!Number.isFinite(start)||!Number.isFinite(end)||start>now||end<=now)return;e.b.forEach(add);});
 return rows;}
 let MBL=null,MBK=[];
 function maxBosses(){const rows=currentMaxBossRows(),active=rows.map(b=>JSON.stringify(b)).sort().join('|');if(MBK[0]===MB&&MBK[1]===GM&&MBK[2]===RM&&MBK[3]===MX&&MBK[4]===ML&&MBK[5]===active)return MBL;MBK=[MB,GM,RM,MX,ML,active];const seen=new Set(),bosses=[];
@@ -569,7 +570,7 @@ o.innerHTML='<div class="tw"><table><thead><tr><th>#</th><th>Pokémon</th><th>Mo
 return '<tr class="grp'+(role?' cut':'')+'"><td colspan="4">'+t+'</td></tr>'+rows.map(r=>maxRowHtml(r)).join('')
 +(more&&!open?maxRowHtml(all[MAX_SHORT],true):'')
 +(more?'<tr class="xp"><td colspan="4"><button type="button" class="arw" data-g="'+role+'" aria-expanded="'+open+'" aria-label="'+(open?'Show less':'Show more')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></td></tr>':'');}).join('')+'</tbody></table></div>';}
-function setMaxSrc(){$('msrc').textContent=srcLine('Current bosses: LeekDuck',MLT,MLF)+'\n'+srcLine('Historical bosses & stats: Pokebattler',MBT,MBF)+'\n'+srcLine('Max Pokémon & moves: game master (alexelgt)',RMT,RMF)+'\n'+srcLine('Stats: PvPoke',GMT,GMF);}
+function setMaxSrc(){$('msrc').textContent=srcLine('Current bosses: Snack Nap + LeekDuck',MLT,MLF)+'\n'+srcLine('Historical bosses & stats: Pokebattler',MBT,MBF)+'\n'+srcLine('Max Pokémon & moves: game master (alexelgt)',RMT,RMF)+'\n'+srcLine('Stats: PvPoke',GMT,GMF);}
 $('mb').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;MSEL=b.dataset.n;ls.set('rf-max',MSEL);MOPEN=null;$('mb').querySelectorAll('[data-n]').forEach(x=>x.setAttribute('aria-pressed',x===b));runMax();});
 $('mout').addEventListener('click',e=>{const g=e.target.closest('[data-g]');if(g){const role=+g.dataset.g;if(MEXP.has(role))MEXP.delete(role);else MEXP.add(role);drawMax();return;}const tr=e.target.closest('tr.row');if(!tr)return;MOPEN=MOPEN===tr.dataset.r?null:tr.dataset.r;drawMax();});
 document.querySelector('.tabs').addEventListener('click',()=>{if(MDIRTY)runMax();});
@@ -714,7 +715,7 @@ const name=$('asp').value,maxOnly=x&&autoGmaxSelection(x,name),fam=x?autoFamLink
 if(x){ls.set('rf-auto',{n:maxOnly?'G-Max '+x[1]:x[1],sh:$('ash').checked});const ts=x[5].split('/');AQ=maxOnly?[]:AQ.filter(t=>ts.includes(t));
 // a raid calculation for a type this Pokémon doesn't have is stopped, so its own types start right away
 if(AJOB&&(maxOnly||!ts.includes(AJOB.t))){AJOB.cancel=true;AJOB=null;}}drawAuto();}
-function setAutoSrc(){$('asrc').textContent=srcLine('Stats: PvPoke',GMT,GMF)+'\n'+rocketSrc()+'\n'+raidSrc('Raid bosses')+'\n'+srcLine('Moves: game master (alexelgt)',RMT,RMF)+'\n'+srcLine('Max bosses: LeekDuck',MLT,MLF);}
+function setAutoSrc(){$('asrc').textContent=srcLine('Stats: PvPoke',GMT,GMF)+'\n'+rocketSrc()+'\n'+raidSrc('Raid bosses')+'\n'+srcLine('Moves: game master (alexelgt)',RMT,RMF)+'\n'+srcLine('Max bosses: Snack Nap + LeekDuck',MLT,MLF);}
 // Pokémon picker, same behaviour as the IV tab
 const aWords=n=>n.toLowerCase().split(/[\s()\-.'’:]+/).filter(Boolean),aList=()=>GM.p.filter(x=>!(x[7]&8));
 function aMatch(q){const ws=aWords(q);if(!ws.length)return [];const L=aList().map(x=>({x,n:x[1]}));
@@ -797,15 +798,15 @@ if(changed){fillGrunts();run();autoReset();runAuto();}}
 catch(e){console.warn('Rocket refresh failed; retaining previous lineups',e);RKE=true;setSrc();setAutoSrc();}finally{ROCKET_REFRESHING=false;}}
 refreshRocket();
 async function fetchMax(now){const res=await fetch('https://raw.githubusercontent.com/janv93/pokemon-go-ranker/main/data/max.json',{cache:'no-cache',signal:AbortSignal.timeout(15000)});
-if(!res.ok)throw new Error('Max Battle feed HTTP '+res.status);const d=await res.json(),age=Date.parse(d.updatedAt);
-if(!Array.isArray(d.events)||!Number.isFinite(age)||age>now+3e5||!d.events.length||!d.events.every(e=>typeof e.start==='string'&&Number.isFinite(Date.parse(e.start))&&typeof e.end==='string'&&Number.isFinite(Date.parse(e.end))&&Date.parse(e.start)<Date.parse(e.end)&&Array.isArray(e.b)&&e.b.length&&e.b.every(b=>b&&typeof b.name==='string'&&b.name.trim()&&typeof b.gigantamax==='boolean'&&/^[1-6]$/.test(b.tier))))throw new Error('Max Battle feed invalid');
+if(!res.ok)throw new Error('Max Battle feed HTTP '+res.status);const d=await res.json(),age=Date.parse(d.updatedAt),validBoss=b=>b&&typeof b.name==='string'&&b.name.trim()&&typeof b.gigantamax==='boolean'&&/^[1-6]$/.test(b.tier);
+if(!Array.isArray(d.events)||!Number.isFinite(age)||age>now+3e5||!d.events.every(e=>typeof e.start==='string'&&Number.isFinite(Date.parse(e.start))&&typeof e.end==='string'&&Number.isFinite(Date.parse(e.end))&&Date.parse(e.start)<Date.parse(e.end)&&Array.isArray(e.b)&&e.b.length&&e.b.every(validBoss))||(d.current!==undefined&&(!Array.isArray(d.current)||d.current.length<8||d.current.length>150||!d.current.every(validBoss)))||(!d.events.length&&(!Array.isArray(d.current)||d.current.length<8)))throw new Error('Max Battle feed invalid');
 return {d,c:d.updatedAt};}
 let MAX_REFRESHING=false;
 let MAXACTIVE='';
 function syncMaxSchedule(now){const active=currentMaxBossRows(now).map(b=>JSON.stringify(b)).sort().join('|');if(active===MAXACTIVE)return;MAXACTIVE=active;MBL=null;MBK=[];MXC=null;MXK=[];MCACHE.clear();fillMaxBosses();runMax();autoReset();runAuto();}
 async function refreshMax(){if(MAX_REFRESHING)return;const now=Date.now(),cached=ls.get('rf-max')||{};MAX_REFRESHING=true;
-try{const {d,c}=now-(cached.t||0)<=6e5&&cached.d&&cached.d.events?cached:await fetchMax(now),changed=JSON.stringify(d)!==JSON.stringify(ML);if(changed)ML=d;MLT=c;MLF=false;if(!(now-(cached.t||0)<=6e5&&cached.d&&cached.d.events))ls.set('rf-max',{d,c,t:now});setMaxSrc();setAutoSrc();syncMaxSchedule(now);}
-catch(e){console.warn('Max Battle refresh failed; retaining previous LeekDuck schedule',e);MLF=true;setMaxSrc();setAutoSrc();try{syncMaxSchedule(now);}catch(scheduleError){console.warn('Cached Max Battle schedule is invalid',scheduleError);}}finally{MAX_REFRESHING=false;}}
+try{const freshCache=now-(cached.t||0)<=6e5&&cached.d&&cached.d.events&&Array.isArray(cached.d.current),{d,c}=freshCache?cached:await fetchMax(now),changed=JSON.stringify(d)!==JSON.stringify(ML);if(changed)ML=d;MLT=c;MLF=false;if(!freshCache)ls.set('rf-max',{d,c,t:now});setMaxSrc();setAutoSrc();syncMaxSchedule(now);}
+catch(e){console.warn('Max Battle refresh failed; retaining previous Max roster',e);MLF=true;setMaxSrc();setAutoSrc();try{syncMaxSchedule(now);}catch(scheduleError){console.warn('Cached Max Battle schedule is invalid',scheduleError);}}finally{MAX_REFRESHING=false;}}
 refreshMax();
 function refreshLineups(){refreshRaids();refreshRocket();refreshMax();}
 setInterval(()=>{if(!document.hidden)refreshLineups();},6e4);

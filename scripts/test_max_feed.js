@@ -36,6 +36,22 @@ assert.deepEqual(synthetic(now),[
   ['EEVEE','1',0,5000,.5,1,0,0],
   ['SANDSHREW_ALOLAN','1',0,5000,.5,1,0,0],
 ],'new and regional LeekDuck bosses can use tier defaults');
+const live=makeRows(
+  {p:[['chansey','Chansey'],['deino','Deino'],['espurr','Espurr'],['inteleon','Inteleon']]},
+  {b:[['INTELEON_GIGANTAMAX','6',0,60000,.75,1,0,1]],t:{'2':[8000,.6],'3':[12000,.6]}},
+  {current:[
+    {name:'Chansey',gigantamax:false,tier:'3'},
+    {name:'Deino',gigantamax:false,tier:'3'},
+    {name:'Espurr',gigantamax:false,tier:'2'},
+  ],events:[
+    {start:'2026-12-01T00:00:00Z',end:'2026-12-02T00:00:00Z',b:[{name:'Inteleon',gigantamax:true,tier:'6'}]},
+  ]},
+);
+assert.deepEqual(live(now),[
+  ['CHANSEY','3',0,12000,.6,1,0,0],
+  ['DEINO','3',0,12000,.6,1,0,0],
+  ['ESPURR','2',0,8000,.6,1,0,0],
+],'the current roster includes all active Power Spot bosses and excludes expired LeekDuck events');
 const unknown=makeRows(
   {p:[]},{b:[],t:{}},{events:[{start:'2026-12-10T00:00:00Z',end:'2026-12-13T00:00:00Z',b:[{name:'Unknown',gigantamax:false,tier:'3'}]}]},
 );

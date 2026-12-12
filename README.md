@@ -2,7 +2,7 @@ https://janv93.github.io/pokemon-go-ranker/
 
 Installable as an app (PWA).
 
-Pokémon GO rankings with data from LeekDuck, PvPoke, Pokebattler and the game master:
+Pokémon GO rankings with data from LeekDuck, Snack Nap, PvPoke, Pokebattler and the game master:
 
 - **IV**: how your IVs rank in Little, Great, Ultra and Master League.
 - **Auto**: pick a Pokémon and see how it ranks among Pokémon of its own type in Rocket, Raid and Max Battles.
@@ -22,13 +22,13 @@ potentially outdated.
 The feed includes current and near-future raid events; the app selects regular
 and shadow lineups using their start and end times in the device's timezone.
 
-The same workflow also publishes Max Battle schedules from
-[LeekDuck's event feed](https://leekduck.com/feeds/events.json) to `data/max.json`.
-The app uses those event start/end times to decide which Max bosses are current;
-Pokebattler remains the source for historical boss stats. The feed refreshes with
-the other live data every 10 minutes while visible and on resume. On refresh
-failure, the app keeps its cached schedule and warns that it may be stale; without
-a cached schedule, it does not display Pokebattler's current-boss flags.
+The same workflow publishes the current Power Spot roster from
+[Snack Nap](https://www.snacknap.com/max-battles) and scheduled featured Max
+events from [LeekDuck](https://leekduck.com/feeds/events.json) to `data/max.json`.
+The feed is refreshed every 15 minutes; the app combines the live roster with
+LeekDuck event start/end times. Pokebattler remains the source for historical
+boss stats. On refresh failure, the app keeps its cached roster and warns that it
+may be stale; it does not fall back to Pokebattler's current-boss flags.
 
 The same workflow also publishes Rocket lineups from
 [LeekDuck](https://leekduck.com/rocket-lineups/) to `data/rocket.json`. The app
