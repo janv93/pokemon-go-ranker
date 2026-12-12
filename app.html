@@ -714,9 +714,10 @@ return r.sort((a,b)=>(a.n.toLowerCase().startsWith(ws[0])?0:1)-(b.n.toLowerCase(
 function aFind(v){v=v.trim().toLowerCase();if(!v)return;const e=aList().find(x=>x[1].toLowerCase()===v);if(e)return e;
 const g=maxPool().list.find(c=>c.kind==='g'&&('g-max '+c.x[1]).toLowerCase()===v);if(g)return g.x;
 const m=aMatch(v),p=m.filter(o=>!o.n.toLowerCase().startsWith('g-max '));return p.length===1?p[0].x:m.length===1?m[0].x:undefined;}
-function autoFamLinks(x,name){const keep=new Set(aList().map(e=>e[1]));let h=famLinks(x[1],n=>keep.has(n));
-if(!maxPool().list.some(c=>c.kind==='g'&&c.x===x))return h;const n='G-Max '+x[1],cur=name.trim().toLowerCase()===n.toLowerCase();
-return h+'<div class="fam">'+(cur?'<span class="cur"><span>'+esc(n)+'</span></span>':'<button type="button" class="lnk" data-n="'+esc(n)+'"><span>'+esc(n)+'</span></button>')+'</div>';}
+function autoFamLinks(x,name){const keep=new Set(aList().map(e=>e[1])),n='G-Max '+x[1];
+if(!maxPool().list.some(c=>c.kind==='g'&&c.x===x))return famLinks(x[1],v=>keep.has(v));
+const cur=name.trim().toLowerCase()===n.toLowerCase(),h=famLinks(x[1],v=>keep.has(v),cur?n:x[1]);
+return cur?h:h+'<div class="fam"><button type="button" class="lnk" data-n="'+esc(n)+'"><span>'+esc(n)+'</span></button></div>';}
 const asug=$('asug');let ahi=-1,aitems=[];
 function aShow(){const q=$('asp').value.trim();if(!q){aHide();return;}aitems=aMatch(q).slice(0,10);if(!aitems.length){aHide();return;}
 ahi=-1;asug.innerHTML=aitems.map((o,i)=>'<li role="option" data-i="'+i+'">'+esc(o.n)+'</li>').join('');asug.hidden=false;$('asp').setAttribute('aria-expanded','true');}

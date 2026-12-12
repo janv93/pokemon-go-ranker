@@ -216,7 +216,7 @@ const n=new Set(Object.values(groups).flat().map(x=>x[0])).size,fam=n>1?Object.k
 const sn=x=>(fam.length>1?x[0].replace(/ \((Alolan|Galarian|Hisuian|Paldean)\)/,''):x[0]).replace(/</g,'&lt;');
 return fam.map(g=>'<div class="fam">'+(fam.length>1?'<span class="rl">'+(g||'Normal')+'</span>':'')+groups[g].map(x=>x[0]===cur?'<span class="cur"><span'+nameStyle(x[0])+'>'+sn(x)+'</span></span>':'<button type="button" class="lnk" data-n="'+x[0].replace(/"/g,'&quot;')+'"><span'+nameStyle(x[0])+'>'+sn(x)+'</span></button>').join('')+'</div>').join('');}
 // for the Auto tab: by name; a form missing here (same stats as its base) is shown with its base's family
-window.famLinks=(name,keep)=>{const B=map.get(name.toLowerCase())||map.get(name.split(' (')[0].toLowerCase());return B?famHtml(B,keep,name):'';};
+window.famLinks=(name,keep,cur=name)=>{const B=map.get(name.toLowerCase())||map.get(name.split(' (')[0].toLowerCase());return B?famHtml(B,keep,cur):'';};
 function run(){const B=find($('sp').value);const a=iv('a'),d=iv('d'),s=iv('s');const o=$('ivout');
 if(!B){o.innerHTML='<p class="err">Pick a Pokémon from the list.</p>';return;}
 if(a===null||d===null||s===null){o.innerHTML='<p class="err">Enter IVs from 0 to 15.</p>';return;}
@@ -783,9 +783,10 @@ return r.sort((a,b)=>(a.n.toLowerCase().startsWith(ws[0])?0:1)-(b.n.toLowerCase(
 function aFind(v){v=v.trim().toLowerCase();if(!v)return;const e=aList().find(x=>x[1].toLowerCase()===v);if(e)return e;
 const g=maxPool().list.find(c=>c.kind==='g'&&('g-max '+c.x[1]).toLowerCase()===v);if(g)return g.x;
 const m=aMatch(v),p=m.filter(o=>!o.n.toLowerCase().startsWith('g-max '));return p.length===1?p[0].x:m.length===1?m[0].x:undefined;}
-function autoFamLinks(x,name){const keep=new Set(aList().map(e=>e[1]));let h=famLinks(x[1],n=>keep.has(n));
-if(!maxPool().list.some(c=>c.kind==='g'&&c.x===x))return h;const n='G-Max '+x[1],cur=name.trim().toLowerCase()===n.toLowerCase();
-return h+'<div class="fam">'+(cur?'<span class="cur"><span>'+esc(n)+'</span></span>':'<button type="button" class="lnk" data-n="'+esc(n)+'"><span>'+esc(n)+'</span></button>')+'</div>';}
+function autoFamLinks(x,name){const keep=new Set(aList().map(e=>e[1])),n='G-Max '+x[1];
+if(!maxPool().list.some(c=>c.kind==='g'&&c.x===x))return famLinks(x[1],v=>keep.has(v));
+const cur=name.trim().toLowerCase()===n.toLowerCase(),h=famLinks(x[1],v=>keep.has(v),cur?n:x[1]);
+return cur?h:h+'<div class="fam"><button type="button" class="lnk" data-n="'+esc(n)+'"><span>'+esc(n)+'</span></button></div>';}
 const asug=$('asug');let ahi=-1,aitems=[];
 function aShow(){const q=$('asp').value.trim();if(!q){aHide();return;}aitems=aMatch(q).slice(0,10);if(!aitems.length){aHide();return;}
 ahi=-1;asug.innerHTML=aitems.map((o,i)=>'<li role="option" data-i="'+i+'">'+esc(o.n)+'</li>').join('');asug.hidden=false;$('asp').setAttribute('aria-expanded','true');}

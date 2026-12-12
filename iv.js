@@ -31,7 +31,7 @@ const n=new Set(Object.values(groups).flat().map(x=>x[0])).size,fam=n>1?Object.k
 const sn=x=>(fam.length>1?x[0].replace(/ \((Alolan|Galarian|Hisuian|Paldean)\)/,''):x[0]).replace(/</g,'&lt;');
 return fam.map(g=>'<div class="fam">'+(fam.length>1?'<span class="rl">'+(g||'Normal')+'</span>':'')+groups[g].map(x=>x[0]===cur?'<span class="cur"><span'+nameStyle(x[0])+'>'+sn(x)+'</span></span>':'<button type="button" class="lnk" data-n="'+x[0].replace(/"/g,'&quot;')+'"><span'+nameStyle(x[0])+'>'+sn(x)+'</span></button>').join('')+'</div>').join('');}
 // for the Auto tab: by name; a form missing here (same stats as its base) is shown with its base's family
-window.famLinks=(name,keep)=>{const B=map.get(name.toLowerCase())||map.get(name.split(' (')[0].toLowerCase());return B?famHtml(B,keep,name):'';};
+window.famLinks=(name,keep,cur=name)=>{const B=map.get(name.toLowerCase())||map.get(name.split(' (')[0].toLowerCase());return B?famHtml(B,keep,cur):'';};
 function run(){const B=find($('sp').value);const a=iv('a'),d=iv('d'),s=iv('s');const o=$('ivout');
 if(!B){o.innerHTML='<p class="err">Pick a Pokémon from the list.</p>';return;}
 if(a===null||d===null||s===null){o.innerHTML='<p class="err">Enter IVs from 0 to 15.</p>';return;}
