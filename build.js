@@ -22,4 +22,4 @@ fs.writeFileSync(path.join(root,'index.html'),out);
 const head=out.match(/<head>([\s\S]*?)<\/head>/)[1].replace(/<meta charset[^>]*>\n?|<meta name="viewport"[^>]*>\n?|<link rel="(manifest|icon|apple-touch-icon)"[^>]*>\n?/g,'');
 const body=out.match(/<body>([\s\S]*?)<\/body>/)[1];
 fs.writeFileSync(path.join(root,'artifact.html'),head.trim()+'\n'+body.trim()+'\n');
-console.log('pokemon',gm.p.length,'moves',Object.keys(gm.m).length,'grunts',rk.g.length,'raid moves',Object.keys(rm).length,'overall rows',ro.rows.length,'dynamax',mx.d.length,'gigantamax',mx.g.length,'max bosses',mb.b.length,'current Max bosses',ml&&ml.current&&ml.current.length||0,'scheduled Max events',ml&&ml.events.length||0,'bytes',out.length);
+console.log('pokemon',gm.p.length,'moves',Object.keys(gm.m).length,'grunts',rk.g.length,'raid moves',Object.keys(rm).length,'overall rows',ro.rows.length,'dynamax',mx.d.length,'gigantamax',mx.g.length,'max bosses',mb.b.length,'current Max bosses',ml&&ml.current&&ml.current.length||0,'bytes',out.length);

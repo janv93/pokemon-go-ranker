@@ -23,12 +23,11 @@ The feed includes current and near-future raid events; the app selects regular
 and shadow lineups using their start and end times in the device's timezone.
 
 The same workflow publishes the current Power Spot roster from
-[Snack Nap](https://www.snacknap.com/max-battles) and scheduled featured Max
-events from [LeekDuck](https://leekduck.com/feeds/events.json) to `data/max.json`.
-The feed is refreshed every 15 minutes; the app combines the live roster with
-LeekDuck event start/end times. Pokebattler remains the source for historical
-boss stats. On refresh failure, the app keeps its cached roster and warns that it
-may be stale; it does not fall back to Pokebattler's current-boss flags.
+[Snack Nap](https://www.snacknap.com/max-battles) to `data/max.json` every
+15 minutes. This live roster is the only source for current Max Battle bosses;
+Pokebattler remains the source for historical boss stats. On refresh failure,
+the app keeps its cached roster and warns that it may be stale; it does not fall
+back to Pokebattler's current-boss flags.
 
 The same workflow also publishes Rocket lineups from
 [LeekDuck](https://leekduck.com/rocket-lineups/) to `data/rocket.json`. The app
