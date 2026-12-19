@@ -36,8 +36,8 @@ details[open]>summary{margin-bottom:10px}
 .note>summary{text-transform:none;letter-spacing:0;font-size:inherit}
 .note p{margin:0 0 8px}.note p:last-child{margin:0}
 #src,#rsrc,#msrc,#asrc{white-space:pre-line}
-#rb .types,#mb{grid-template-columns:repeat(2,minmax(0,1fr))}
-#rb .lbl{margin:12px 0 6px}
+#rb,#mb{grid-template-columns:repeat(2,minmax(0,1fr))}
+.raid-remote{font-size:.85em;font-weight:400}
 #rb .ty,#mb .ty{white-space:normal}
 tr.fade td{-webkit-mask-image:linear-gradient(#000,transparent 90%);mask-image:linear-gradient(#000,transparent 90%);border-bottom:0}
 tr.xp td{padding:0}
@@ -155,7 +155,7 @@ tr.grp.cut td{border-top:2px dashed var(--line)}
 <p class="note"><span id="src"></span></p>
 </div>
 <div class="view" id="raid" role="tabpanel" aria-labelledby="t-raid" hidden>
-<div class="card"><div id="rb"></div></div>
+<div class="card"><div class="types" id="rb" role="group" aria-label="Raid boss"></div></div>
 <section class="card">
 <div id="rout" aria-live="polite"></div>
 </section>
@@ -516,10 +516,8 @@ function bossColors(b){if(!b.types.length)return ['#3d4450'];return b.types.map(
 function bossStyle(b){const c=bossColors(b),dark=c.every(x=>txt(x)!=='#fff');if(c.length<2)return 'background:'+c[0]+';color:'+txt(c[0]);
 return 'background:linear-gradient(110deg,'+c[0]+' 49.5%,'+c[1]+' 50.5%) border-box;'+(dark?'color:#1b1b1b':'color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5)');}
 function selectedRaidBoss(){return raidBosses().find(b=>b.label===RSEL)||raidBosses(true).find(b=>b.label===RSEL);}
-function fillBosses(){const local=raidBosses(),remote=raidBosses(true);if(!selectedRaidBoss())RSEL=OVERALL.label;
-const buttons=bs=>bs.map(b=>'<button type="button" class="ty" data-n="'+esc(b.label)+'" aria-pressed="'+(b.label===RSEL)+'" style="'+bossStyle(b)+'">'+esc(b.label)+'</button>').join('');
-$('rb').innerHTML='<div class="types" role="group" aria-label="Local raid bosses">'+buttons(local)+'</div>'+
-(remote.length?'<p class="lbl" id="remote-raid-label">Remote raid counters · availability varies by region</p><div class="types" role="group" aria-labelledby="remote-raid-label">'+buttons(remote)+'</div>':'');}
+function fillBosses(){const local=raidBosses(),remote=raidBosses(true),choices=[...local,...remote];if(!selectedRaidBoss())RSEL=OVERALL.label;
+$('rb').innerHTML=choices.map(b=>'<button type="button" class="ty" data-n="'+esc(b.label)+'" aria-pressed="'+(b.label===RSEL)+'" style="'+bossStyle(b)+'">'+esc(b.label.replace(/^Shadow /,''))+(b.label.startsWith('Shadow ')?SHI:'')+(remote.includes(b)?' <small class="raid-remote">Remote</small>':'')+'</button>').join('');}
 function runRaid(){if($('raid').hidden){RDIRTY=true;return;}RDIRTY=false;const boss=selectedRaidBoss();
 if(!boss||boss.overall){showOverall();return;}
 if(boss.current){showCurrent();return;}
