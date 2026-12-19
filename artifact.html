@@ -29,7 +29,6 @@ details[open]>summary{margin-bottom:10px}
 .note p{margin:0 0 8px}.note p:last-child{margin:0}
 #src,#rsrc,#msrc,#asrc{white-space:pre-line}
 #rb,#mb{grid-template-columns:repeat(2,minmax(0,1fr))}
-.raid-remote{font-size:.85em;font-weight:400}
 #rb .ty,#mb .ty{white-space:normal}
 tr.fade td{-webkit-mask-image:linear-gradient(#000,transparent 90%);mask-image:linear-gradient(#000,transparent 90%);border-bottom:0}
 tr.xp td{padding:0}
@@ -507,7 +506,7 @@ function bossStyle(b){const c=bossColors(b),dark=c.every(x=>txt(x)!=='#fff');if(
 return 'background:linear-gradient(110deg,'+c[0]+' 49.5%,'+c[1]+' 50.5%) border-box;'+(dark?'color:#1b1b1b':'color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5)');}
 function selectedRaidBoss(){return raidBosses().find(b=>b.label===RSEL)||raidBosses(true).find(b=>b.label===RSEL);}
 function fillBosses(){const local=raidBosses(),remote=raidBosses(true),choices=[...local,...remote];if(!selectedRaidBoss())RSEL=OVERALL.label;
-$('rb').innerHTML=choices.map(b=>'<button type="button" class="ty" data-n="'+esc(b.label)+'" aria-pressed="'+(b.label===RSEL)+'" style="'+bossStyle(b)+'">'+esc(b.label.replace(/^Shadow /,''))+(b.label.startsWith('Shadow ')?SHI:'')+(remote.includes(b)?' <small class="raid-remote">Remote</small>':'')+'</button>').join('');}
+$('rb').innerHTML=choices.map(b=>'<button type="button" class="ty" data-n="'+esc(b.label)+'" aria-pressed="'+(b.label===RSEL)+'" style="'+bossStyle(b)+'">'+esc(b.label.replace(/^Shadow /,''))+(b.label.startsWith('Shadow ')?SHI:'')+'</button>').join('');}
 function runRaid(){if($('raid').hidden){RDIRTY=true;return;}RDIRTY=false;const boss=selectedRaidBoss();
 if(!boss||boss.overall){showOverall();return;}
 if(boss.current){showCurrent();return;}
