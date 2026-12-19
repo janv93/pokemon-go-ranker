@@ -33,6 +33,13 @@ assert.deepEqual(selectRaidEvents(cloneFeed,local(time)).b,bosses,time);
 const evening=selectRaidEvents(cloneFeed,local('20:05:00'));
 assert.deepEqual(evening.b,clones);
 assert.deepEqual(evening.r,[...season,...armored,...shadow]);
+const current=src.slice(src.indexOf('function showCurrent('),src.indexOf('function computeOverall('));
+const candidates=bosses=>bosses.map(([label,tier])=>({label,hp:tier==='Mega Raids'?9000:tier==='5-Star Raids'?15000:3600}));
+const scored=[],raidChoices=remote=>candidates(remote?evening.r:evening.b);
+const runCurrent=new Function('raidBosses','RAID_TIERS','RCACHE','rankRaid','addOverallPoints','restoreOverall','savedOverall','drawRaid',
+ 'let RROWS;'+current+';return showCurrent;')(raidChoices,{mega:[9000],'4':[9000]},new Map(),()=>[],(_,boss)=>scored.push(boss.label),()=>[],()=>[],()=>{});
+runCurrent();
+assert.deepEqual(scored,['Ho-Oh','Mega Skarmory','Armored Mewtwo','Shadow Dialga']);
 const midday=selectRaidEvents(cloneFeed,local('14:00:00'));
 assert.deepEqual(midday.b,armored);
 assert.deepEqual(midday.r,[...season,...clones,...shadow]);
