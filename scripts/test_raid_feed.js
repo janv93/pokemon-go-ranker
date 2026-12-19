@@ -30,7 +30,13 @@ assert.deepEqual(selectRaidEvents(cloneFeed,Date.parse('2026-12-18T23:59:59')).b
 for(const [time,bosses] of [['00:00:00',low],['05:59:59',low],['06:00:00',clones],['13:59:59',clones],['14:00:00',armored],['16:59:59',armored],['17:00:00',clones],['20:59:59',clones],['21:00:00',low],['23:59:59',low]]){
 assert.deepEqual(selectRaidEvents(cloneFeed,local(time)).b,bosses,time);
 }
-assert.deepEqual(selectRaidEvents(cloneFeed,Date.parse('2026-12-20T00:00:00')).b,[...season,...shadow]);
+const evening=selectRaidEvents(cloneFeed,local('20:05:00'));
+assert.deepEqual(evening.b,clones);
+assert.deepEqual(evening.r,[...season,...armored,...shadow]);
+const midday=selectRaidEvents(cloneFeed,local('14:00:00'));
+assert.deepEqual(midday.b,armored);
+assert.deepEqual(midday.r,[...season,...clones,...shadow]);
+assert.deepEqual(selectRaidEvents(cloneFeed,Date.parse('2026-12-20T00:00:00')),{b:[...season,...shadow]});
 await check(fresh);
 await check({...fresh,updatedAt:new Date(now-4*36e5).toISOString()});
 await check({...fresh,updatedAt:new Date(now+6e5).toISOString()},/invalid/);

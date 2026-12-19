@@ -36,7 +36,8 @@ details[open]>summary{margin-bottom:10px}
 .note>summary{text-transform:none;letter-spacing:0;font-size:inherit}
 .note p{margin:0 0 8px}.note p:last-child{margin:0}
 #src,#rsrc,#msrc,#asrc{white-space:pre-line}
-#rb,#mb{grid-template-columns:repeat(2,minmax(0,1fr))}
+#rb .types,#mb{grid-template-columns:repeat(2,minmax(0,1fr))}
+#rb .lbl{margin:12px 0 6px}
 #rb .ty,#mb .ty{white-space:normal}
 tr.fade td{-webkit-mask-image:linear-gradient(#000,transparent 90%);mask-image:linear-gradient(#000,transparent 90%);border-bottom:0}
 tr.xp td{padding:0}
@@ -154,7 +155,7 @@ tr.grp.cut td{border-top:2px dashed var(--line)}
 <p class="note"><span id="src"></span></p>
 </div>
 <div class="view" id="raid" role="tabpanel" aria-labelledby="t-raid" hidden>
-<div class="card"><div class="types" id="rb" role="group" aria-label="Raid boss"></div></div>
+<div class="card"><div id="rb"></div></div>
 <section class="card">
 <div id="rout" aria-live="polite"></div>
 </section>
@@ -417,11 +418,13 @@ for(let i=0;i<w.length;i++){const x=resolve(w.slice(i).join(' '));if(x)return x;
 function raidBoss(label,x,tier){const [hp,bossCpm]=tier;const regular=l=>(l||[]).filter(k=>k[0]!=='*').map(raidMove).filter(Boolean);
 const fast=regular(x[6]).filter(f=>f[3]>0),charged=regular(GM.c[x[0]]).filter(c=>c[3]<0);
 return {label,x,tier,types:x[5].split('/'),atk:x[2],def:x[3],cpm:bossCpm,hp,moves:fast.flatMap(f=>charged.map(c=>[f,c]))};}
-let RBL=null,RBK=[];
-function raidBosses(){if(RBK[0]===RD&&RBK[1]===GM&&RBK[2]===RM)return RBL;RBK=[RD,GM,RM];const bosses=[];
-const seen=new Set();RD.b.forEach(([n,t])=>{const x=resolveBoss(n),tier=x&&raidTier(t,n,x),key=x&&x[0]+'|'+tier;if(!tier||seen.has(key))return;seen.add(key);
+let RBL=[],RBR=[],RBK=[];
+function raidBosses(remote=false){if(RBK[0]!==RD||RBK[1]!==GM||RBK[2]!==RM){RBK=[RD,GM,RM];
+const make=rows=>{const bosses=[],seen=new Set();rows.forEach(([n,t])=>{const x=resolveBoss(n),tier=x&&raidTier(t,n,x),key=x&&x[0]+'|'+tier;if(!tier||seen.has(key))return;seen.add(key);
 const b=raidBoss(n.replace(/ \((Male|Female)\)$/i,''),x,tier);if(b.moves.length)bosses.push(b);});
-RBL=[OVERALL,CURRENT,...bosses.sort((a,b)=>Number(isMega(b.x))-Number(isMega(a.x))||b.hp-a.hp||b.cpm-a.cpm)];return RBL;}
+return bosses.sort((a,b)=>Number(isMega(b.x))-Number(isMega(a.x))||b.hp-a.hp||b.cpm-a.cpm);};
+RBL=[OVERALL,CURRENT,...make(RD.b)];RBR=make(RD.r||[]).filter(b=>!RBL.some(a=>a.label===b.label));}
+return remote?RBR:RBL;}
 function hitDamage(mv,atk,def,atkTypes,defTypes,bonus){const stab=atkTypes.includes(mv[0])?1.2:1;return Math.floor(0.5*mv[1]*atk/def*stab*eff(mv[0],defTypes)*bonus)+1;}
 function megaBonus(mv,x,types){if(!(x[7]&2))return 1;return types.includes(mv[0])?1.3:1.1;}
 // fd, cd: the boss's fast and charged hit on this attacker
@@ -512,9 +515,12 @@ let RROWS=[],ROPEN=null,RSEL=ls.get('rf-raid')||OVERALL.label,RDIRTY=true;const 
 function bossColors(b){if(!b.types.length)return ['#3d4450'];return b.types.map(t=>TC[t]||'#8a94a0');}
 function bossStyle(b){const c=bossColors(b),dark=c.every(x=>txt(x)!=='#fff');if(c.length<2)return 'background:'+c[0]+';color:'+txt(c[0]);
 return 'background:linear-gradient(110deg,'+c[0]+' 49.5%,'+c[1]+' 50.5%) border-box;'+(dark?'color:#1b1b1b':'color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5)');}
-function fillBosses(){const bs=raidBosses();if(!bs.some(b=>b.label===RSEL))RSEL=OVERALL.label;
-$('rb').innerHTML=bs.map(b=>'<button type="button" class="ty" data-n="'+esc(b.label)+'" aria-pressed="'+(b.label===RSEL)+'" style="'+bossStyle(b)+'">'+esc(b.label)+'</button>').join('');}
-function runRaid(){if($('raid').hidden){RDIRTY=true;return;}RDIRTY=false;const boss=raidBosses().find(b=>b.label===RSEL);
+function selectedRaidBoss(){return raidBosses().find(b=>b.label===RSEL)||raidBosses(true).find(b=>b.label===RSEL);}
+function fillBosses(){const local=raidBosses(),remote=raidBosses(true);if(!selectedRaidBoss())RSEL=OVERALL.label;
+const buttons=bs=>bs.map(b=>'<button type="button" class="ty" data-n="'+esc(b.label)+'" aria-pressed="'+(b.label===RSEL)+'" style="'+bossStyle(b)+'">'+esc(b.label)+'</button>').join('');
+$('rb').innerHTML='<div class="types" role="group" aria-label="Local raid bosses">'+buttons(local)+'</div>'+
+(remote.length?'<p class="lbl" id="remote-raid-label">Remote raid counters · availability varies by region</p><div class="types" role="group" aria-labelledby="remote-raid-label">'+buttons(remote)+'</div>':'');}
+function runRaid(){if($('raid').hidden){RDIRTY=true;return;}RDIRTY=false;const boss=selectedRaidBoss();
 if(!boss||boss.overall){showOverall();return;}
 if(boss.current){showCurrent();return;}
 if(!RCACHE.has(boss))RCACHE.set(boss,rankRaid(boss,100));RROWS=RCACHE.get(boss);drawRaid();}
@@ -535,7 +541,7 @@ function drawRaid(){const o=$('rout');if(!RROWS.length){o.innerHTML='<p class="e
 const megas=RROWS.filter(r=>r.mega).slice(0,MEGA_SHOWN),rest=RROWS.filter(r=>!r.mega).slice(0,20),grp=(t,cut)=>'<tr class="grp'+(cut?' cut':'')+'"><td colspan="4">'+t+'</td></tr>';
 o.innerHTML='<div class="tw"><table><thead><tr><th>#</th><th>Pokémon</th><th>Moves</th><th class="n" title="Score relative to #1 of its group">Score %</th></tr></thead><tbody>'
 +(megas.length?grp('Top '+MEGA_SHOWN+' megas · one per team')+megas.map(raidRowHtml).join(''):'')+(rest.length?grp('Rest of the team',megas.length)+rest.map(raidRowHtml).join(''):'')+'</tbody></table></div>';}
-$('rb').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;RSEL=b.dataset.n;ls.set('rf-raid',RSEL);ROPEN=null;[...$('rb').children].forEach(x=>x.setAttribute('aria-pressed',x===b));runRaid();});
+$('rb').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;RSEL=b.dataset.n;ls.set('rf-raid',RSEL);ROPEN=null;Array.from($('rb').querySelectorAll('button[data-n]')).forEach(x=>x.setAttribute('aria-pressed',x===b));runRaid();});
 $('rout').addEventListener('click',e=>{const tr=e.target.closest('tr.row');if(!tr)return;ROPEN=ROPEN===tr.dataset.r?null:tr.dataset.r;drawRaid();});
 document.querySelector('.tabs').addEventListener('click',()=>{if(RDIRTY)runRaid();});
 
@@ -826,14 +832,16 @@ try{['rf-gm','rf-gm2','rf-gm3','rf-gm4','rf-gm5','rf-rk','rf-rm','rf-rm2','rf-rm
 if(d&&d.s==='LeekDuck'&&d.e&&d.d&&d.d.b&&d.d.b.length){RD=d.d;RDT=d.c;RDE=!(Date.now()-d.t<=108e5);}if(m&&m.d&&Object.keys(m.d).length&&m.x&&m.x.d){RM=m.d;MX=m.x;RMT=m.c;RMF=false;}})();
 init();
 
-function selectRaidEvents(events,now){const all=[];
+function selectRaidEvents(events,now){const all=[],remote=new Map();
 // The source combines the Clone Raid Day bosses into one row. The official windows are local.
-const cloneStart='2026-12-19T',cloneDay=Date.parse(cloneStart+'00:00:00')<=now&&now<Date.parse('2026-12-20T00:00:00');
+const cloneStart='2026-12-19T',dayStart=Date.parse(cloneStart+'00:00:00'),dayEnd=Date.parse('2026-12-20T00:00:00'),cloneDay=dayStart<=now&&now<dayEnd;
 const cloneMiddle=cloneDay&&Date.parse(cloneStart+'14:00:00')<=now&&now<Date.parse(cloneStart+'17:00:00');
 for(const kind of ['regular','shadow']){if(!Array.isArray(events[kind])||!events[kind].length)throw new Error('Missing '+kind+' raid events');
 const valid=events[kind].map(e=>{const start=Date.parse(e.start),end=Date.parse(e.end);
 if(!Number.isFinite(start)||!Number.isFinite(end)||start>=end||typeof e.event!=='boolean'||!Array.isArray(e.b)||!e.b.length||!e.b.every(x=>Array.isArray(x)&&x.length===2&&x.every(v=>typeof v==='string'&&v.trim())))throw new Error('Invalid raid event');
 return {e,start,end};});
+// Keep boss counters from overlapping rows without claiming that those raids are live elsewhere.
+if(cloneDay)for(const {e,start,end} of valid)if(start<dayEnd&&end>dayStart)for(const boss of e.b)remote.set(JSON.stringify(boss),boss);
 const active=valid.filter(x=>x.start<=now&&now<x.end).sort((a,b)=>Number(b.e.event)-Number(a.e.event)||a.end-b.end||(a.end-a.start)-(b.end-b.start)||b.start-a.start);
 if(!active.length){if(cloneDay&&kind==='shadow')continue;throw new Error('No current '+kind+' raid event');}
 const {e}=active[0];
@@ -843,7 +851,8 @@ const isCombined=e.start===cloneStart+'06:00:00'&&e.end===cloneStart+'21:00:00'&
 if(isCombined)all.push(...e.b.filter(([name])=>cloneMiddle?name==='Armored Mewtwo':name.startsWith('Clone ')));
 else all.push(...e.b.filter(([name,tier])=>name==='Armored Mewtwo'||tier!=='5-Star Raids'&&!tier.startsWith('Mega')));
 }}
-return {b:all};}
+for(const boss of all)remote.delete(JSON.stringify(boss));
+return remote.size?{b:all,r:[...remote.values()]}:{b:all};}
 async function fetchRaids(now){const res=await fetch('https://raw.githubusercontent.com/janv93/pokemon-go-ranker/main/data/raids.json',{cache:'no-cache',signal:AbortSignal.timeout(15000)});
 if(!res.ok)throw new Error('Raid feed HTTP '+res.status);const d=await res.json(),age=now-Date.parse(d.updatedAt);
 if(!d.events||!Number.isFinite(age)||age< -3e5)throw new Error('Raid feed invalid');
