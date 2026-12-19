@@ -817,12 +817,22 @@ if(d&&d.s==='LeekDuck'&&d.e&&d.d&&d.d.b&&d.d.b.length){RD=d.d;RDT=d.c;RDE=!(Date
 init();
 
 function selectRaidEvents(events,now){const all=[];
+// The source combines the Clone Raid Day bosses into one row. The official windows are local.
+const cloneStart='2026-12-19T',cloneDay=Date.parse(cloneStart+'00:00:00')<=now&&now<Date.parse('2026-12-20T00:00:00');
+const cloneMiddle=cloneDay&&Date.parse(cloneStart+'14:00:00')<=now&&now<Date.parse(cloneStart+'17:00:00');
 for(const kind of ['regular','shadow']){if(!Array.isArray(events[kind])||!events[kind].length)throw new Error('Missing '+kind+' raid events');
 const valid=events[kind].map(e=>{const start=Date.parse(e.start),end=Date.parse(e.end);
 if(!Number.isFinite(start)||!Number.isFinite(end)||start>=end||typeof e.event!=='boolean'||!Array.isArray(e.b)||!e.b.length||!e.b.every(x=>Array.isArray(x)&&x.length===2&&x.every(v=>typeof v==='string'&&v.trim())))throw new Error('Invalid raid event');
 return {e,start,end};});
 const active=valid.filter(x=>x.start<=now&&now<x.end).sort((a,b)=>Number(b.e.event)-Number(a.e.event)||a.end-b.end||(a.end-a.start)-(b.end-b.start)||b.start-a.start);
-if(!active.length)throw new Error('No current '+kind+' raid event');all.push(...active[0].e.b);}
+if(!active.length){if(cloneDay&&kind==='shadow')continue;throw new Error('No current '+kind+' raid event');}
+const {e}=active[0];
+if(!cloneDay)all.push(...e.b);
+else if(kind==='regular'){
+const isCombined=e.start===cloneStart+'06:00:00'&&e.end===cloneStart+'21:00:00'&&e.b.some(([name])=>name==='Armored Mewtwo')&&e.b.some(([name])=>name.startsWith('Clone '));
+if(isCombined)all.push(...e.b.filter(([name])=>cloneMiddle?name==='Armored Mewtwo':name.startsWith('Clone ')));
+else all.push(...e.b.filter(([name,tier])=>name==='Armored Mewtwo'||tier!=='5-Star Raids'&&!tier.startsWith('Mega')));
+}}
 return {b:all};}
 async function fetchRaids(now){const res=await fetch('https://raw.githubusercontent.com/janv93/pokemon-go-ranker/main/data/raids.json',{cache:'no-cache',signal:AbortSignal.timeout(15000)});
 if(!res.ok)throw new Error('Raid feed HTTP '+res.status);const d=await res.json(),age=now-Date.parse(d.updatedAt);
