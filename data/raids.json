@@ -45,10 +45,96 @@
         ]
       },
       {
+        "start": "2026-12-22T10:00:00",
+        "end": "2026-12-23T06:00:00",
+        "event": true,
+        "b": [
+          [
+            "Dedenne wearing Holiday Attire",
+            "1-Star Raids"
+          ],
+          [
+            "Wooloo wearing Holiday Attire",
+            "1-Star Raids"
+          ],
+          [
+            "Rolycoly",
+            "1-Star Raids"
+          ],
+          [
+            "Sudowoodo wearing winter attire",
+            "3-Star Raids"
+          ],
+          [
+            "Tangrowth wearing holiday attire",
+            "3-Star Raids"
+          ],
+          [
+            "Charjabug wearing winter attire",
+            "3-Star Raids"
+          ],
+          [
+            "Clodsire wearing holiday attire",
+            "3-Star Raids"
+          ],
+          [
+            "Ho-Oh",
+            "5-Star Raids"
+          ],
+          [
+            "Mega Skarmory",
+            "Mega Raids"
+          ]
+        ]
+      },
+      {
         "start": "2026-12-23T06:00:00",
         "end": "2026-12-29T22:00:00",
         "event": false,
         "b": [
+          [
+            "Lugia",
+            "5-Star Raids"
+          ],
+          [
+            "Mega Glalie",
+            "Mega Raids"
+          ]
+        ]
+      },
+      {
+        "start": "2026-12-23T06:00:00",
+        "end": "2026-12-28T20:00:00",
+        "event": true,
+        "b": [
+          [
+            "Dedenne wearing Holiday Attire",
+            "1-Star Raids"
+          ],
+          [
+            "Wooloo wearing Holiday Attire",
+            "1-Star Raids"
+          ],
+          [
+            "Rolycoly",
+            "1-Star Raids"
+          ],
+          [
+            "Sudowoodo wearing winter attire",
+            "3-Star Raids"
+          ],
+          [
+            "Tangrowth wearing holiday attire",
+            "3-Star Raids"
+          ],
+          [
+            "Charjabug wearing winter attire",
+            "3-Star Raids"
+          ],
+          [
+            "Clodsire wearing holiday attire",
+            "3-Star Raids"
+          ],
           [
             "Lugia",
             "5-Star Raids"
@@ -99,5 +185,5 @@
     ]
   },
   "source": "https://leekduck.com/raids/manifest.json",
-  "updatedAt": "2026-12-21T18:00:54.222575+00:00"
+  "updatedAt": "2026-12-21T22:31:04.588801+00:00"
 }
