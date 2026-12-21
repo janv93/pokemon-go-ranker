@@ -43,6 +43,21 @@
             "Mega Raids"
           ]
         ]
+      },
+      {
+        "start": "2026-12-23T06:00:00",
+        "end": "2026-12-29T22:00:00",
+        "event": false,
+        "b": [
+          [
+            "Lugia",
+            "5-Star Raids"
+          ],
+          [
+            "Mega Glalie",
+            "Mega Raids"
+          ]
+        ]
       }
     ],
     "shadow": [
@@ -84,5 +99,5 @@
     ]
   },
   "source": "https://leekduck.com/raids/manifest.json",
-  "updatedAt": "2026-12-21T09:00:52.208150+00:00"
+  "updatedAt": "2026-12-21T18:00:54.222575+00:00"
 }
