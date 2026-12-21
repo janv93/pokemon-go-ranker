@@ -43,33 +43,6 @@
             "Mega Raids"
           ]
         ]
-      },
-      {
-        "start": "2026-12-19T06:00:00",
-        "end": "2026-12-19T21:00:00",
-        "event": false,
-        "b": [
-          [
-            "Clone Pikachu",
-            "1-Star Raids"
-          ],
-          [
-            "Clone Venusaur",
-            "3-Star Raids"
-          ],
-          [
-            "Clone Charizard",
-            "3-Star Raids"
-          ],
-          [
-            "Clone Blastoise",
-            "3-Star Raids"
-          ],
-          [
-            "Armored Mewtwo",
-            "5-Star Raids"
-          ]
-        ]
       }
     ],
     "shadow": [
@@ -111,5 +84,5 @@
     ]
   },
   "source": "https://leekduck.com/raids/manifest.json",
-  "updatedAt": "2026-12-17T18:00:49.974673+00:00"
+  "updatedAt": "2026-12-21T09:00:52.208150+00:00"
 }
