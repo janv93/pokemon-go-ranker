@@ -104,6 +104,18 @@
             "1-Star Raids"
           ],
           [
+            "Galarian Mr. Mime",
+            "3-Star Raids"
+          ],
+          [
+            "Aggron",
+            "3-Star Raids"
+          ],
+          [
+            "Hisuian Avalugg",
+            "3-Star Raids"
+          ],
+          [
             "Tornadus (Therian)",
             "5-Star Raids"
           ],
@@ -184,5 +196,5 @@
     ]
   },
   "source": "https://leekduck.com/raids/manifest.json",
-  "updatedAt": "2026-12-28T18:01:04.979697+00:00"
+  "updatedAt": "2026-12-29T19:30:45.186952+00:00"
 }
