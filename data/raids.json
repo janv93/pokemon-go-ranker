@@ -60,6 +60,49 @@
         ]
       },
       {
+        "start": "2026-12-29T06:00:00",
+        "end": "2026-12-29T10:00:00",
+        "event": false,
+        "b": [
+          [
+            "Machop",
+            "1-Star Raids"
+          ],
+          [
+            "Espurr",
+            "1-Star Raids"
+          ],
+          [
+            "Bergmite",
+            "1-Star Raids"
+          ],
+          [
+            "Nacli",
+            "1-Star Raids"
+          ],
+          [
+            "Alolan Raichu",
+            "3-Star Raids"
+          ],
+          [
+            "Primeape",
+            "3-Star Raids"
+          ],
+          [
+            "Absol",
+            "3-Star Raids"
+          ],
+          [
+            "Lugia",
+            "5-Star Raids"
+          ],
+          [
+            "Mega Glalie",
+            "Mega Raids"
+          ]
+        ]
+      },
+      {
         "start": "2026-12-29T10:00:00",
         "end": "2026-12-30T06:00:00",
         "event": true,
@@ -75,6 +118,18 @@
           [
             "Hoothoot wearing a New Year's outfit",
             "1-Star Raids"
+          ],
+          [
+            "Alolan Raichu",
+            "3-Star Raids"
+          ],
+          [
+            "Primeape",
+            "3-Star Raids"
+          ],
+          [
+            "Absol",
+            "3-Star Raids"
           ],
           [
             "Lugia",
@@ -196,5 +251,5 @@
     ]
   },
   "source": "https://leekduck.com/raids/manifest.json",
-  "updatedAt": "2026-12-29T19:30:45.186952+00:00"
+  "updatedAt": "2026-12-30T04:30:45.111529+00:00"
 }
